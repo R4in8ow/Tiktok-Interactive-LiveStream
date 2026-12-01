@@ -30,36 +30,30 @@
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/studio-dashboard.jpg" alt="Pro Studio Dashboard" width="100%" /><br/>
-      <b>🎛️ 3-Column Broadcast Studio Dashboard & Protest Scene</b>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/studio-dashboard-clean.jpg" alt="Pro Studio Dashboard" width="100%" /><br/>
+      <b>🎛️ 3-Column Broadcast Studio Dashboard</b>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/temple-scene.jpg" alt="Temple Dhamma Scene" width="100%" /><br/>
-      <b>🙏 Temple Dhamma Hall (Myanmar Attire + Dhamma Loop)</b>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/temple-scene-clean.jpg" alt="Temple Dhamma Scene" width="100%" /><br/>
+      <b>🙏 Temple Dhamma Hall (9:16 Preview)</b>
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/horse-race.jpg" alt="Horse Racing" width="100%" /><br/>
-      <b>🏇 3D Perspective Horse Racing + Live SIM Feed</b>
-    </td>
-    <td align="center" width="50%">
-      <img src="public/assets/protest-bg.jpg" alt="Screen-Printed Banner" width="100%" /><br/>
-      <b>✊ Screen-Printed Fabric Banner & Peace March</b>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/horse-race-clean.jpg" alt="Horse Racing" width="100%" /><br/>
+      <b>🏇 3D Horse Racing + Live SIM Feed</b>
     </td>
   </tr>
 </table>
 
 <details>
-<summary>🎨 <b>More Game Artwork Previews (Click to expand)</b></summary>
+<summary>🎨 <b>In-Game Scene & Artwork Previews (Click to expand)</b></summary>
 <br/>
 <table>
   <tr>
-    <td align="center"><img src="public/assets/squid-bg.jpg" width="180"/><br/><b>🦑 Squid Game</b></td>
-    <td align="center"><img src="public/assets/boss-biloo.jpg" width="180"/><br/><b>😈 Boss Battle</b></td>
-    <td align="center"><img src="public/assets/yama-stage-bg.jpg" width="180"/><br/><b>⚖️ Yama Judgement</b></td>
-    <td align="center"><img src="public/assets/tank-bg.jpg" width="180"/><br/><b>🛡️ Tank Battle</b></td>
+    <td align="center"><img src="public/assets/protest-bg.jpg" width="160"/><br/><b>✊ Peace Protest</b></td>
+    <td align="center"><img src="public/assets/squid-bg.jpg" width="160"/><br/><b>🦑 Squid Game</b></td>
+    <td align="center"><img src="public/assets/boss-biloo.jpg" width="160"/><br/><b>😈 Boss Battle</b></td>
+    <td align="center"><img src="public/assets/yama-stage-bg.jpg" width="160"/><br/><b>⚖️ Yama Judgement</b></td>
   </tr>
 </table>
 </details>
