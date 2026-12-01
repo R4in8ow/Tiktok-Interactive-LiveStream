@@ -149,6 +149,15 @@ https://your-random-name.trycloudflare.com
    - **Landscape (`16:9`)**: `1920 × 1080` *(Matches the 16:9 button on Dashboard)*
 4. **Audio**: Ensure **Control audio via LIVE Studio** / Browser audio is unmuted so Voice Over, Soundboard SFX, Crowd Cheers, and In-Game Music play cleanly on stream.
 
+### Step 5 — Avoid TikTok LIVE Bot Detection (Host Presence Tip)
+
+> [!TIP]
+> **Prevent "Non-Interactive / Bot Stream" Flags on TikTok LIVE:**
+> TikTok LIVE moderation may flag streams that only show a static/automated game overlay without a visible host. To stay safe and natural:
+> 1. **Webcam / Face Cam (Recommended)**: Add your **Camera** source in TikTok LIVE Studio in a corner (Picture-in-Picture) or split frame so viewers see a real host reacting.
+> 2. **Character Avatar / Talking Video Loop**: If you prefer not to show your face, add a **Media / Video Source** in TikTok LIVE Studio (e.g., an animated character / VTuber / avatar `.mp4` clip) with **Loop** enabled (`🔁`) in a corner of the canvas.
+> 3. **Use Voice Over + Live Interaction**: Keep the Burmese Voice Over & Soundboard active or talk on your mic so the stream has continuous human-like engagement.
+
 ---
 
 ## 🎮 Interactive Games & Hangout Scenes (33 Total)
