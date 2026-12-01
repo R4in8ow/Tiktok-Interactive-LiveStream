@@ -1,0 +1,9 @@
+services:
+  tiktok-live-games:
+    build: .
+    container_name: tiktok-live-games
+    ports:
+      - "3100:3100"
+    env_file:
+      - .env
+    restart: unless-stopped

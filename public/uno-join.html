@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNO — Join Game 🃏</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#f1f5f9; --mut:#94a3b8; --acc:#facc15; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif; background:var(--bg); color:var(--txt); padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .mut { color:var(--mut); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:14px; }
+  input, button { font-family:inherit; font-size:16px; }
+  input { background:#0f172a; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px; width:100%; margin:6px 0; }
+  button { border:0; border-radius:10px; padding:12px 18px; font-weight:bold; cursor:pointer; background:#334155; color:#fff; }
+  button.primary { background:#22c55e; } button.warn { background:#d97706; } button:disabled { opacity:0.45; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .err { color:#fca5a5; background:#450a0a; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:14px; }
+  .hidden { display:none !important; }
+  /* table */
+  .table { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .pile { text-align:center; }
+  .pile .lbl { font-size:13px; color:var(--mut); margin-top:6px; }
+  .turn { font-size:18px; font-weight:bold; }
+  .turn.you { color:var(--acc); }
+  /* cards */
+  .ucard { width:64px; height:96px; border-radius:10px; border:3px solid #fff; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; color:#fff; margin:4px; cursor:pointer; position:relative; box-shadow:0 3px 8px rgba(0,0,0,0.5); }
+  .ucard .big { font-size:30px; line-height:1; text-shadow:0 2px 3px rgba(0,0,0,0.45); }
+  .ucard .corner { position:absolute; font-size:13px; }
+  .ucard .corner.tl { top:4px; left:6px; } .ucard .corner.br { bottom:4px; right:6px; transform:rotate(180deg); }
+  .ucard.big { width:84px; height:126px; cursor:default; }
+  .ucard.big .big { font-size:42px; }
+  .ucard.playable { outline:3px solid var(--acc); transform:translateY(-6px); }
+  .ucard.dim { opacity:0.45; }
+  .ucard.wild { background:linear-gradient(135deg,#ef4444 0 50%,#eab308 50% 50%,#22c55e 50% 50%,#3b82f6 50% 100%); }
+  .ucard.wild .big, .ucard.wild .corner { text-shadow:0 1px 4px rgba(0,0,0,0.8); }
+  .back { background:repeating-linear-gradient(45deg,#7f1d1d 0 8px,#991b1b 8px 16px); }
+  .color-dot { display:inline-block; width:16px; height:16px; border-radius:50%; border:2px solid #fff; vertical-align:-2px; }
+  .players td, .players th { padding:6px 8px; text-align:left; border-bottom:1px solid #0f172a; }
+  .players table { width:100%; border-collapse:collapse; font-size:15px; }
+  #colorPicker button { flex:1; min-width:70px; padding:14px 6px; font-size:16px; }
+  .banner { background:#422006; border:2px solid var(--acc); border-radius:14px; padding:14px; text-align:center; font-size:20px; font-weight:bold; margin-top:14px; }
+</style>
+</head>
+<body>
+<h1>🃏 UNO — TikTok Live Games</h1>
+<p class="mut">Invite link/code နဲ့ ဝင်ပြီး ကိုယ့်ဖဲကို ကိုယ့်ဖုန်းမှာပဲ ကြည့်ဆော့ပါ — stream overlay မှာ စားပွဲအလယ်ပဲ ပြပါတယ်။</p>
+
+<section class="card" id="joinCard">
+  <label>အခန်း code</label>
+  <input type="text" id="roomInput" placeholder="ဥပမာ ABCD" maxlength="4" style="text-transform:uppercase">
+  <label>နာမည်</label>
+  <input type="text" id="nameInput" placeholder="ဥပမာ မောင်မောင်" maxlength="16">
+  <div class="row"><button class="primary" id="btnJoin" style="flex:1">🚪 အခန်းထဲ ဝင်မယ်</button></div>
+  <div id="joinErr"></div>
+  <p class="mut">အခန်း code ကို streamer ရဲ့ dashboard (သို့) invite link ကနေ ရပါတယ်။ ဖုန်း reload ဖြစ်သွားရင် နာမည်အတူတူနဲ့ ပြန်ဝင်ရင် ဖဲတွေ ပြန်ရပါတယ်။</p>
+</section>
+
+<section class="card hidden" id="gameCard">
+  <div class="row" style="justify-content:space-between">
+    <div><b>အခန်း <span id="roomCode">—</span></b> <span class="mut" id="phaseTxt"></span></div>
+    <button id="btnLeave">🚪 ထွက်မယ်</button>
+  </div>
+  <div id="winnerBanner" class="banner hidden"></div>
+  <div class="table" style="margin-top:12px">
+    <div class="pile">
+      <div id="topCard"></div>
+      <div class="lbl">အပေါ်ဆုံး ဖဲ</div>
+    </div>
+    <div class="pile">
+      <div class="ucard back" id="deckCard" style="cursor:default"><span class="big">UNO</span></div>
+      <div class="lbl">ဖဲထုပ် (<span id="deckCount">0</span> ကတ်)</div>
+    </div>
+    <div>
+      <div>လက်ရှိအရောင်: <span id="curColor">—</span></div>
+      <div class="turn" id="turnTxt">—</div>
+      <div class="mut" id="dirTxt"></div>
+    </div>
+  </div>
+  <div class="players" id="playersBox" style="margin-top:10px"></div>
+  <h2 style="font-size:18px;margin:16px 0 6px">🖐️ ကိုယ့်ဖဲ (<span id="handCount">0</span> ကတ်)</h2>
+  <div id="hand"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="primary" id="btnDraw">🃏 ဖဲ ဆွဲမယ်</button>
+    <button class="warn hidden" id="btnPass">⏭️ ကျော်မယ် (Pass)</button>
+  </div>
+  <div id="colorPicker" class="hidden" style="margin-top:12px">
+    <p style="margin:0 0 8px"><b>Wild — အရောင် ရွေးပါ:</b></p>
+    <div class="row">
+      <button data-color="red" style="background:#ef4444">🔴 အနီ</button>
+      <button data-color="yellow" style="background:#ca8a04">🟡 အဝါ</button>
+      <button data-color="green" style="background:#16a34a">🟢 အစိမ်း</button>
+      <button data-color="blue" style="background:#2563eb">🔵 အပြာ</button>
+    </div>
+  </div>
+  <div id="gameErr"></div>
+</section>
+<footer class="mut" style="text-align:center;margin-top:20px;opacity:0.75">© Create By R4in8ow — TikTok Interactive LiveStream</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/uno.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  if (params.get('room')) $('roomInput').value = params.get('room').toUpperCase();
+
+  const socket = io();
+  let S = null; // last unoState
+  let pendingWild = null; // card waiting for a color pick
+
+  function errBox(el, msg) {
+    el.innerHTML = msg ? `<div class="err">${msg}</div>` : '';
+  }
+  function cardHtml(card, big) {
+    const hex = UNO.COLOR_HEX[card.color] || '#1f2937';
+    const short = UNO.cardShort(card);
+    const cls = card.kind === 'wild' || card.kind === 'wild4' ? 'wild' : '';
+    const style = cls ? '' : `background:${hex}`;
+    return `<div class="ucard ${cls} ${big ? 'big' : ''}" style="${style}" data-id="${card.id}">` +
+      `<span class="corner tl">${short}</span><span class="big">${short}</span><span class="corner br">${short}</span></div>`;
+  }
+  function render() {
+    if (!S) return;
+    $('roomCode').textContent = S.code;
+    $('phaseTxt').textContent = S.phase === 'lobby' ? '• စောင့်နေတယ် — Dashboard က Start နှိပ်မှ ပွဲစမယ်' : S.phase === 'playing' ? '• ပွဲလည်ပတ်နေတယ်' : '• ပွဲပြီးသွားပြီ';
+    const wb = $('winnerBanner');
+    if (S.phase === 'finished' && S.winner) { wb.classList.remove('hidden'); wb.textContent = `🏆 ${S.winner} နိုင်သွားပါပြီ!`; }
+    else wb.classList.add('hidden');
+    // top card + color + turn
+    $('topCard').innerHTML = S.topCard ? cardHtml(S.topCard, true) : '<div class="ucard big back"><span class="big">?</span></div>';
+    $('deckCount').textContent = S.deckCount ?? 0;
+    const col = S.currentColor;
+    $('curColor').innerHTML = col ? `<span class="color-dot" style="background:${UNO.COLOR_HEX[col]}"></span> ${UNO.COLOR_MY[col]}` : '—';
+    const tt = $('turnTxt');
+    if (S.phase === 'playing') {
+      tt.textContent = S.you.isYourTurn ? '👉 ကိုယ့်အလှည့်!' : `${S.turnName} အလှည့်`;
+      tt.className = 'turn' + (S.you.isYourTurn ? ' you' : '');
+    } else { tt.textContent = '—'; tt.className = 'turn'; }
+    $('dirTxt').textContent = S.direction === 1 ? '↻ လက်ယာရစ်' : '↺ လက်ဝဲရစ်';
+    // players
+    $('playersBox').innerHTML = '<table><tr><th>ကစားသမား</th><th>ဖဲ</th><th></th></tr>' +
+      S.players.map((p, i) => `<tr><td>${p.isBot ? '🤖 ' : ''}${p.name}${i === S.turn && S.phase === 'playing' ? ' 👉' : ''}${p.connected ? '' : ' (ထွက်သွားတယ်)'}</td><td>${p.cards} ကတ်</td><td>${p.uno ? '🙌 UNO!' : ''}</td></tr>`).join('') + '</table>';
+    // hand
+    const you = S.you;
+    $('handCount').textContent = you.hand.length;
+    const canPlay = you.isYourTurn && S.phase === 'playing';
+    $('hand').innerHTML = you.hand.length
+      ? you.hand.map((c) => {
+          const legal = canPlay && UNO.isLegal(c, S.topCard, S.currentColor);
+          return cardHtml(c, false).replace('class="ucard', `class="ucard ${legal ? 'playable' : 'dim'}`);
+        }).join('')
+      : '<p class="mut">ဖဲ မရှိပါ</p>';
+    document.querySelectorAll('#hand .ucard').forEach((el) => {
+      el.onclick = () => {
+        if (!S.you.isYourTurn || S.phase !== 'playing') return;
+        const id = Number(el.dataset.id);
+        const card = S.you.hand.find((c) => c.id === id);
+        if (!card || !UNO.isLegal(card, S.topCard, S.currentColor)) return;
+        if (card.kind === 'wild' || card.kind === 'wild4') {
+          pendingWild = id;
+          $('colorPicker').classList.remove('hidden');
+          return;
+        }
+        socket.emit('unoPlay', { cardId: id });
+      };
+    });
+    $('btnDraw').disabled = !canPlay;
+    $('btnPass').classList.toggle('hidden', !(canPlay && you.drewThisTurn));
+    if (S.phase !== 'playing') $('colorPicker').classList.add('hidden');
+  }
+
+  $('btnJoin').onclick = () => {
+    const room = $('roomInput').value.trim().toUpperCase();
+    const name = $('nameInput').value.trim();
+    if (!room || !name) { errBox($('joinErr'), 'အခန်း code နဲ့ နာမည် နှစ်ခုလုံး လိုပါတယ်'); return; }
+    socket.emit('unoJoin', { room, name });
+  };
+  $('btnLeave').onclick = () => {
+    socket.emit('unoLeave');
+    $('gameCard').classList.add('hidden');
+    $('joinCard').classList.remove('hidden');
+    S = null;
+  };
+  $('btnDraw').onclick = () => socket.emit('unoDraw');
+  $('btnPass').onclick = () => socket.emit('unoPass');
+  document.querySelectorAll('#colorPicker button').forEach((b) => {
+    b.onclick = () => {
+      if (pendingWild == null) return;
+      socket.emit('unoPlay', { cardId: pendingWild, color: b.dataset.color });
+      pendingWild = null;
+      $('colorPicker').classList.add('hidden');
+    };
+  });
+
+  socket.on('unoState', (s) => {
+    S = s;
+    $('joinCard').classList.add('hidden');
+    $('gameCard').classList.remove('hidden');
+    errBox($('joinErr'), '');
+    errBox($('gameErr'), '');
+    render();
+  });
+  socket.on('unoError', (e) => {
+    const msg = (e && e.error) || 'မှားယွင်းမှု ဖြစ်သွားပါတယ်';
+    if ($('gameCard').classList.contains('hidden')) errBox($('joinErr'), msg);
+    else { errBox($('gameErr'), msg); setTimeout(() => errBox($('gameErr'), ''), 4000); }
+  });
+  socket.on('connect', () => {
+    // Reconnected after a drop — rejoin with the same name/room if we had one.
+    if (S && S.you && S.you.name) socket.emit('unoJoin', { room: S.code, name: S.you.name });
+  });
+})();
+</script>
+</body>
+</html>

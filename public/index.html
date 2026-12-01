@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Live Studio — Host Control Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --surface: #12151c;
+    --card: #181c26;
+    --card-hover: #1f2431;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --txt: #f3f4f6;
+    --mut: #9ca3af;
+    --acc: #d9f900;
+    --acc-txt: #0b0d11;
+    --gold: #facc15;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --purple: #8b5cf6;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Noto Sans Myanmar", "Myanmar Text", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+  /* Top Studio Header */
+  header.studio-bar {
+    height: 54px;
+    min-height: 54px;
+    padding: 0 16px;
+    background: #0e1117;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--acc), #10b981);
+    color: #0b0d11;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+    background: #272c3a;
+    color: var(--mut);
+    white-space: nowrap;
+  }
+  .badge.live { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  .badge.sim { background: rgba(139, 92, 246, 0.18); color: #ddd6fe; border: 1px solid rgba(139,92,246,0.4); }
+  .badge.off { background: rgba(255,255,255,0.06); color: var(--mut); border: 1px solid var(--line); }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--mut);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .ratio-pill {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  button.ratio {
+    background: transparent;
+    color: var(--mut);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 0;
+  }
+  button.ratio.active {
+    background: var(--acc);
+    color: var(--acc-txt);
+  }
+
+  /* 3-Column Studio Workspace */
+  .studio-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr) 316px;
+    overflow: hidden;
+  }
+  .col-left, .col-center, .col-right {
+    height: 100%;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .col-left {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .col-center {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .col-right {
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (max-width: 1180px) {
+    body { overflow: auto; height: auto; }
+    .studio-grid { grid-template-columns: 1fr; overflow: visible; }
+    .col-left, .col-center, .col-right { height: auto; overflow: visible; border: 0; }
+  }
+
+  /* Cards & Panels */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mut);
+    margin: 0;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+
+  /* Controls */
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input[type=text], input[type=number], select {
+    background: #0d1017;
+    color: var(--txt);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus {
+    border-color: var(--acc);
+  }
+  input[type=text] { flex: 1; min-width: 120px; }
+  button {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    background: #232836;
+    color: var(--txt);
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  button:hover { background: #2c3244; }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--green); color: #052e16; font-weight: 700; }
+  button.primary:hover { background: #34d399; }
+  button.acc { background: var(--acc); color: var(--acc-txt); font-weight: 700; }
+  button.acc:hover { background: #e5ff33; }
+  button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+  button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+  button.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+  button.warn:hover { background: rgba(245, 158, 11, 0.28); }
+  button.ghost { background: transparent; border-color: var(--line-strong); color: var(--txt); }
+  button.ghost:hover { background: rgba(255,255,255,0.06); }
+  button.cat, button.race-type, button.debate-mode, button.debate-league, button.squid-mode {
+    padding: 6px 11px;
+    font-size: 12px;
+    background: #10131b;
+    border: 1px solid var(--line-strong);
+    color: var(--mut);
+  }
+  button.cat.active, button.race-type.active, button.debate-mode.active, button.debate-league.active, button.squid-mode.active {
+    border-color: var(--acc);
+    color: var(--acc);
+    background: rgba(217, 249, 0, 0.08);
+  }
+
+  .mut { color: var(--mut); font-size: 12px; }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kv:last-child { border-bottom: 0; }
+  label { font-size: 12px; color: var(--mut); display: block; margin: 8px 0 4px; }
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 0;
+    cursor: pointer;
+    color: var(--txt);
+  }
+  .switch input { width: 18px; height: 18px; accent-color: var(--acc); cursor: pointer; }
+  .err { color: #fca5a5; background: rgba(127, 29, 29, 0.5); border: 1px solid rgba(239,68,68,0.4); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+  code.url { display: block; background: #0d1017; border: 1px solid var(--line); padding: 7px 9px; border-radius: 8px; word-break: break-all; font-size: 11.5px; margin: 5px 0; color: #cbd5e1; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  td, th { padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: left; }
+
+  /* Stats 2x3 Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .stat {
+    background: #0d1017;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat b { display: block; font-size: 16px; color: var(--txt); }
+  .stat span { font-size: 10.5px; color: var(--mut); }
+
+  /* Active Game Hero Banner */
+  .hero-banner {
+    background: linear-gradient(135deg, #171c28 0%, #10131b 100%);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+  .hero-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--line-strong);
+    background: #0b0d11;
+    flex-shrink: 0;
+  }
+  .hero-info h2 { margin: 0 0 3px; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hero-info p { margin: 0; font-size: 12px; color: var(--mut); }
+  .hero-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* Studio Preview Dock */
+  .preview-dock {
+    background: #0d1017;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .preview-dock.hidden { display: none; }
+  .preview-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #previewFrame {
+    display: block;
+    width: 270px;
+    height: 480px;
+    max-width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: #020617;
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  #previewFrame.landscape {
+    width: 480px;
+    height: 270px;
+  }
+
+  /* Game Catalog Grid */
+  .catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--mut);
+    cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--acc);
+    color: var(--acc-txt);
+    border-color: var(--acc);
+  }
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  button.game {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 0;
+    height: 124px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #141822;
+    border: 1.5px solid var(--line);
+    text-align: left;
+  }
+  button.game:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-1px); }
+  button.game.active {
+    border-color: var(--acc);
+    box-shadow: 0 0 0 1px var(--acc), 0 8px 20px rgba(217, 249, 0, 0.12);
+  }
+  button.game.hidden-card { display: none; }
+  .g-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.72;
+    transition: transform 0.25s ease, opacity 0.2s;
+  }
+  button.game:hover .g-bg { transform: scale(1.04); opacity: 0.88; }
+  .g-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(11,13,17,0.96) 15%, rgba(11,13,17,0.35) 65%, rgba(11,13,17,0.15) 100%);
+  }
+  .g-tag {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(11,13,17,0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e5e7eb;
+    backdrop-filter: blur(4px);
+  }
+  button.game.active .g-tag {
+    background: var(--acc);
+    color: var(--acc-txt);
+    border-color: var(--acc);
+  }
+  .g-label {
+    position: relative;
+    z-index: 2;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.25;
+  }
+
+  /* Inspector Cards */
+  .inspector-wrap .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: none;
+  }
+  .inspector-wrap .card.inspector-active { display: block; }
+
+  /* Right Sidebar Tabs & Soundboard */
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: #0d1017;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .tab-btn {
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--mut);
+    border-radius: 7px;
+    border: 0;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--acc);
+    color: var(--acc-txt);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .sfx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .sfx-pad {
+    background: #10141d;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 10px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--txt);
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .sfx-pad:hover { background: #1c2230; border-color: var(--acc); }
+  .sfx-pad:active { transform: scale(0.95); background: rgba(217, 249, 0, 0.14); }
+  .sfx-pad span.ico { font-size: 16px; }
+
+  #feed {
+    height: 240px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #feed div { padding: 5px 2px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  #feed .gift { color: #fde68a; }
+  #feed .like { color: #fda4af; }
+  #feed .join { color: #93c5fd; }
+  #feed .follow { color: #86efac; }
+  #feed .share { color: #c4b5fd; }
+</style>
+</head>
+<body>
+<header class="studio-bar">
+  <div class="brand">
+    <div class="brand-logo">⚡</div>
+    <h1>TikTok Live Studio</h1>
+    <span class="badge" style="background:rgba(217,249,0,0.12);color:var(--acc);border:1px solid rgba(217,249,0,0.28)">© Create By R4in8ow</span>
+    <span id="statusBadge" class="badge off">Offline</span>
+    <span class="header-meta">
+      <b id="headerInfo" style="color:var(--txt)"></b>
+      <span>•</span>
+      <span id="sceneInfo">တရားပွဲ</span>
+    </span>
+  </div>
+  <div class="header-actions">
+    <span class="mut" id="overlayViewport" style="font-size:11.5px">Overlay size: —</span>
+    <div class="ratio-pill" title="Host Output Aspect Ratio">
+      <button class="ratio" data-ratio="9:16">📱 9:16</button>
+      <button class="ratio" data-ratio="16:9">🖥️ 16:9</button>
+    </div>
+    <button class="ghost" id="btnTogglePreview">🎬 Preview</button>
+    <button class="acc" id="btnCopyHeaderUrl">🔗 Overlay Link</button>
+  </div>
+</header>
+
+<div class="studio-grid">
+  <!-- LEFT SIDEBAR: Connection, Voice Over, Music, Stats -->
+  <aside class="col-left">
+    <section class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">📡 TikTok Connection</h3>
+        <span id="connStatus" class="mut" style="font-size:11px">Offline</span>
+      </div>
+      <div class="row">
+        <input type="text" id="username" placeholder="@username (ဥပမာ @rainbow)">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btnConnect" style="flex:1">Connect</button>
+        <button class="danger" id="btnDisconnect">Disconnect</button>
+      </div>
+      <div style="margin-top:8px">
+        <div class="kv"><span>ကြည့်နေသူ</span><b id="viewerCount">0</b></div>
+        <div class="kv"><span>Room ID</span><b id="roomId">—</b></div>
+      </div>
+      <label class="switch" style="margin-top:6px">
+        <span>🤖 Bot Sim Mode (Offline စမ်းရန်)</span>
+        <input type="checkbox" id="simToggle">
+      </label>
+      <div id="connError"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">🎙️ Voice Over & Announcer</h3>
+      </div>
+      <label class="switch">
+        <span>🔊 အသံကြေငြာသူ (Master)</span>
+        <input type="checkbox" id="announcerToggle">
+      </label>
+      <label class="switch">
+        <span>👋 ဝင်လာရင် "မင်္ဂလာပါ [Name]"</span>
+        <input type="checkbox" id="welcomeGreetToggle" checked>
+      </label>
+      <label class="switch">
+        <span>💬 Comment ဖတ်မယ်</span>
+        <input type="checkbox" id="commentReaderToggle">
+      </label>
+      <label class="switch">
+        <span>🎛️ In-Game SFX & Soundboard</span>
+        <input type="checkbox" id="sfxToggle" checked>
+      </label>
+      <div class="row" style="margin-top:8px">
+        <select id="voiceSelect" style="flex:1">
+          <option value="nilar">Nilar — မိန်းကလေး</option>
+          <option value="thiha">Thiha — ယောက်ျား</option>
+        </select>
+        <button id="btnTestVoice">🔊 စမ်းမယ်</button>
+      </div>
+      <span class="mut" id="voiceMsg" style="display:block;margin-top:4px"></span>
+      <p class="mut" id="voiceMode" style="margin:6px 0 0">အသံလမ်း စစ်နေပါတယ်…</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">🎵 In-Game Music</h3>
+      </div>
+      <label class="switch">
+        <span>🎶 Background Music ဖွင့်မယ်</span>
+        <input type="checkbox" id="musicToggle">
+      </label>
+      <label>အသံ အတိုးအကျယ် (<b id="musicVolumeLabel">50%</b>)</label>
+      <input type="range" id="musicVolume" min="0" max="100" value="50" style="width:100%;accent-color:var(--acc)">
+      <div class="row" style="margin-top:6px">
+        <select id="musicSource" style="flex:1">
+          <option value="loop">သံစဉ် Loop (Built-in)</option>
+          <option value="playlist">Playlist (၅ ပုဒ်)</option>
+        </select>
+        <select id="musicLoop" style="flex:1">
+          <option value="chill">😌 Chill (90)</option>
+          <option value="dance">💃 Dance (122)</option>
+          <option value="lofi">🌙 Lo-fi (76)</option>
+          <option value="custom">🔗 Custom</option>
+        </select>
+      </div>
+      <details style="margin-top:8px">
+        <summary class="mut" style="cursor:pointer">Custom URL & Playlist (၅ ပုဒ်)</summary>
+        <label>Custom Track URL</label>
+        <input type="text" id="musicUrl" placeholder="https://…/track.mp3" style="width:100%">
+        <label>Playlist URLs</label>
+        <input type="text" class="musicTrack" id="musicTrack0" placeholder="သီချင်း ၁ — https://…/1.mp3" style="width:100%;margin-bottom:4px">
+        <input type="text" class="musicTrack" id="musicTrack1" placeholder="သီချင်း ၂ — https://…/2.mp3" style="width:100%;margin-bottom:4px">
+        <input type="text" class="musicTrack" id="musicTrack2" placeholder="သီချင်း ၃ — https://…/3.mp3" style="width:100%;margin-bottom:4px">
+        <input type="text" class="musicTrack" id="musicTrack3" placeholder="သီချင်း ၄ — https://…/4.mp3" style="width:100%;margin-bottom:4px">
+        <input type="text" class="musicTrack" id="musicTrack4" placeholder="သီချင်း ၅ — https://…/5.mp3" style="width:100%">
+        <label class="switch"><span>Playlist Loop</span><input type="checkbox" id="musicPlaylistLoop" checked></label>
+      </details>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btnMusicApply" style="flex:1">Music သိမ်းမယ်</button>
+      </div>
+      <span class="mut" id="musicMsg" style="display:block;margin-top:4px"></span>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">🙏 တရားပွဲ နောက်ခံတရားသံ (Loop)</h3>
+      </div>
+      <label class="switch">
+        <span>📿 တရားပွဲမှာ တရားသံ Loop ဖွင့်မယ်</span>
+        <input type="checkbox" id="templeAudioToggle">
+      </label>
+      <label>တရားသံ အတိုးအကျယ် (<b id="templeAudioVolLabel">65%</b>)</label>
+      <input type="range" id="templeAudioVol" min="0" max="100" value="65" style="width:100%;accent-color:var(--acc)">
+      <label>တရား MP3 ဖိုင် ရွေးထည့်ရန် (တခါတည်း Loop ဖွင့်မယ်)</label>
+      <div class="row">
+        <input type="file" id="templeAudioFile" accept="audio/*" style="flex:1;min-width:0;font-size:11.5px;color:var(--mut)">
+      </div>
+      <label>သို့မဟုတ် Audio URL ထည့်ရန် (မထည့်ရင် Built-in ငြိမ်းချမ်းသံ ဖွင့်မယ်)</label>
+      <div class="row">
+        <input type="text" id="templeAudioUrl" placeholder="https://…/dhamma.mp3">
+        <button class="primary" id="btnTempleAudioSave">သိမ်းမယ်</button>
+      </div>
+      <span class="mut" id="templeAudioMsg" style="display:block;margin-top:4px"></span>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">📊 Session Stats</h3>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><b id="stChats">0</b><span>Comment</span></div>
+        <div class="stat"><b id="stLikes">0</b><span>Like</span></div>
+        <div class="stat"><b id="stGifts">0</b><span>Gift</span></div>
+        <div class="stat"><b id="stJoins">0</b><span>ဝင်လာသူ</span></div>
+        <div class="stat"><b id="stDiamonds">0</b><span>💎 Coins</span></div>
+        <div class="stat"><b id="stFollows">0</b><span>➕ Follow</span></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- CENTER WORKSPACE: Hero, Preview, Catalog, Contextual Inspector -->
+  <main class="col-center">
+    <section class="hero-banner">
+      <div class="hero-left">
+        <img id="heroThumb" class="hero-thumb" src="/assets/temple-bg.jpg" alt="">
+        <div class="hero-info">
+          <h2>
+            <span id="heroTitle">🙏 တရားပွဲ (Default Lobby)</span>
+            <span class="badge off" id="roundPhase">idle</span>
+          </h2>
+          <p id="heroDesc">အောက်က ဂိမ်း သို့မဟုတ် Scene တစ်ခုခုကို ရွေးပြီး Start နှိပ်ပါ — အချီ: <b id="roundInfo">—</b></p>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <button class="primary" id="btnStart">▶️ အချီစ</button>
+        <button class="warn" id="btnStop">⏸️ ရပ်</button>
+        <button class="ghost" id="btnReset">🔄 Score ရှင်း</button>
+        <button class="warn" id="btnHype">📣 Hype</button>
+      </div>
+    </section>
+
+    <section class="preview-dock" id="previewDock">
+      <div class="preview-bar">
+        <span class="mut" id="ratioTarget">Studio Custom resolution: 1080×1920 (9:16)</span>
+        <div class="row">
+          <button class="ghost" id="btnPreviewReload">🔄 Preview ပြန်ဖွင့်မယ်</button>
+        </div>
+      </div>
+      <iframe id="previewFrame" title="Studio Preview"></iframe>
+    </section>
+
+    <section class="panel">
+      <div class="catalog-toolbar">
+        <div class="filter-pills" id="catalogFilters">
+          <span class="filter-pill active" data-filter="all">အားလုံး (33)</span>
+          <span class="filter-pill" data-filter="team">⚔️ အသင်းခွဲ</span>
+          <span class="filter-pill" data-filter="duel">🥊 1v1 / Solo</span>
+          <span class="filter-pill" data-filter="coop">🤝 အတူတိုက်</span>
+          <span class="filter-pill" data-filter="quiz">🧠 ဉာဏ်စမ်း</span>
+          <span class="filter-pill" data-filter="party">✨ ပျော်စရာ</span>
+          <span class="filter-pill" data-filter="scene">🏠 Scenes</span>
+        </div>
+        <input type="text" id="gameSearch" placeholder="🔍 ဂိမ်း ရှာရန်..." style="max-width:200px">
+      </div>
+
+      <div class="game-grid" id="gameGrid">
+        <!-- Interactive Games -->
+        <button class="game" data-game="tugofwar" data-cat="team"><span class="g-grad" style="background:linear-gradient(135deg,#1e3a8a,#991b1b)"></span><span class="g-tag">Team</span><span class="g-label">🪢 ကြိုးဆွဲ</span></button>
+        <button class="game" data-game="quiz" data-cat="quiz"><span class="g-grad" style="background:linear-gradient(135deg,#4c1d95,#1e40af)"></span><span class="g-tag">Quiz</span><span class="g-label">🧠 ဉာဏ်စမ်း</span></button>
+        <button class="game" data-game="penalty" data-cat="duel"><img class="g-bg" src="/assets/football-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Solo</span><span class="g-label">⚽ ပင်နယ်တီ</span></button>
+        <button class="game" data-game="race" data-cat="party"><span class="g-grad" style="background:linear-gradient(135deg,#065f46,#0f766e)"></span><span class="g-tag">Race</span><span class="g-label">🏁 ပြိုင်ပွဲ</span></button>
+        <button class="game" data-game="debate" data-cat="team"><img class="g-bg" src="/assets/debate-stage-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Vote</span><span class="g-label">🗣️ စကားစစ်ထိုး</span></button>
+        <button class="game" data-game="uno" data-cat="party"><span class="g-grad" style="background:linear-gradient(135deg,#b91c1c,#ca8a04)"></span><span class="g-tag">Cards</span><span class="g-label">🃏 UNO</span></button>
+        <button class="game" data-game="yama" data-cat="party"><img class="g-bg" src="/assets/yama-stage-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Judge</span><span class="g-label">⚖️ ယမမင်း</span></button>
+        <button class="game" data-game="squid" data-cat="duel"><img class="g-bg" src="/assets/squid-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Survival</span><span class="g-label">🦑 Squid Game</span></button>
+        <button class="game" data-game="chairs" data-cat="duel"><img class="g-bg" src="/assets/chairs-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Party</span><span class="g-label">🪑 ထိုင်ခုံလုပွဲ</span></button>
+        <button class="game" data-game="slap" data-cat="duel"><img class="g-bg" src="/assets/slap-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">1v1</span><span class="g-label">👋 ပါးရိုက်ကွင်း</span></button>
+        <button class="game" data-game="dance" data-cat="party"><img class="g-bg" src="/assets/dance-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Party</span><span class="g-label">🕺 ကခုန်ပွဲ</span></button>
+        <button class="game" data-game="marble" data-cat="duel"><img class="g-bg" src="/assets/marble-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Race</span><span class="g-label">🔴 မာဘယ်ပြိုင်ပွဲ</span></button>
+        <button class="game" data-game="evo" data-cat="duel"><img class="g-bg" src="/assets/evo-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">RPG</span><span class="g-label">👾 မွန်းစတား</span></button>
+        <button class="game" data-game="stick" data-cat="duel"><img class="g-bg" src="/assets/stick-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">1v1</span><span class="g-label">🥊 တုတ်ဒိုင်း</span></button>
+        <button class="game" data-game="battle" data-cat="team"><img class="g-bg" src="/assets/battle-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Team</span><span class="g-label">💥 တိုက်ပွဲကွင်း</span></button>
+        <button class="game" data-game="horse" data-cat="party"><img class="g-bg" src="/assets/horse-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">3D Race</span><span class="g-label">🏇 မြင်းပြိုင်ပွဲ</span></button>
+        <button class="game" data-game="tower" data-cat="team"><img class="g-bg" src="/assets/tower-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Team</span><span class="g-label">🗼 မျှော်စင်တိုက်ပွဲ</span></button>
+        <button class="game" data-game="football" data-cat="team"><img class="g-bg" src="/assets/football-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Team</span><span class="g-label">⚽ ဘောလုံးတွန်းပွဲ</span></button>
+        <button class="game" data-game="snake" data-cat="coop"><img class="g-bg" src="/assets/snake-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Co-op</span><span class="g-label">🐍 မြွေ</span></button>
+        <button class="game" data-game="math" data-cat="quiz"><img class="g-bg" src="/assets/math-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Quiz</span><span class="g-label">🧮 သင်္ချာပြိုင်ပွဲ</span></button>
+        <button class="game" data-game="stairs" data-cat="coop"><img class="g-bg" src="/assets/stairs-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Co-op</span><span class="g-label">🪜 လှေကားတက် ၁၀၀၀</span></button>
+        <button class="game" data-game="tightrope" data-cat="coop"><img class="g-bg" src="/assets/tightrope-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Co-op</span><span class="g-label">🪢 ကြိုးတန်းလမ်းလျှောက်</span></button>
+        <button class="game" data-game="blob" data-cat="duel"><img class="g-bg" src="/assets/blob-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Brawl</span><span class="g-label">🫧 ဘလော့ဗ်တိုက်ပွဲ</span></button>
+        <button class="game" data-game="pimple" data-cat="party"><img class="g-bg" src="/assets/pimple-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Fun</span><span class="g-label">🫧 ဝက်ခြံဖောက်ပွဲ</span></button>
+        <button class="game" data-game="tank" data-cat="duel"><img class="g-bg" src="/assets/tank-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Battle</span><span class="g-label">🛡️ တင့်ကားတိုက်ပွဲ</span></button>
+        <button class="game" data-game="boss" data-cat="coop"><img class="g-bg" src="/assets/boss-biloo.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Boss</span><span class="g-label">😈 ဘီလူးတိုက်ပွဲ</span></button>
+
+        <!-- Hangout Scenes -->
+        <button class="game" data-game="hall" data-cat="scene"><img class="g-bg" src="/assets/temple-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Scene</span><span class="g-label">🙏 တရားပွဲ</span></button>
+        <button class="game" data-game="bar" data-cat="scene"><span class="g-grad" style="background:linear-gradient(135deg,#78350f,#1e1b4b)"></span><span class="g-tag">Scene</span><span class="g-label">🍹 ဘား</span></button>
+        <button class="game" data-game="club" data-cat="scene"><span class="g-grad" style="background:linear-gradient(135deg,#831843,#312e81)"></span><span class="g-tag">Scene</span><span class="g-label">🎧 ကလပ် + DJ</span></button>
+        <button class="game" data-game="protest" data-cat="scene"><img class="g-bg" src="/assets/protest-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Scene</span><span class="g-label">✊ ဆန္ဒပြ</span></button>
+        <button class="game" data-game="festival" data-cat="scene"><img class="g-bg" src="/assets/festival-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Scene</span><span class="g-label">🛕 ဘုရားပွဲဈေး</span></button>
+        <button class="game" data-game="printer" data-cat="scene"><img class="g-bg" src="/assets/printer-bg.jpg" alt=""><span class="g-grad"></span><span class="g-tag">Scene</span><span class="g-label">🖨️ ပရင်တာ</span></button>
+        <button class="game" data-game="gamelist" data-cat="scene"><span class="g-grad" style="background:linear-gradient(135deg,#0f172a,#334155)"></span><span class="g-tag">Menu</span><span class="g-label">🎮 Game List</span></button>
+      </div>
+    </section>
+
+    <!-- Live Scoreboard -->
+    <section class="panel">
+      <div class="panel-head"><h3 class="panel-title">🏆 Live Scoreboard & Room Status</h3></div>
+      <div id="scoreBox"></div>
+    </section>
+
+    <!-- Contextual Active Game Inspector (all game settings preserved cleanly) -->
+    <div class="inspector-wrap" id="inspectorWrap">
+      <section class="card" data-inspector="race">
+        <h2>🏁 ပြိုင်ပွဲ အမျိုးအစား (Race)</h2>
+        <div class="row">
+          <button class="cat race-type" data-type="running">🏃 အပြေး</button>
+          <button class="cat race-type" data-type="swimming">🏊 ရေကူး</button>
+        </div>
+        <p class="mut" style="margin-top:8px">Comment 1–5 နဲ့ နံပါတ် ၁–၅ ပြိုင်ပွဲဝင်တွေကို အားပေးပါ, အရင် 100% ရောက်သူ နိုင်ပါတယ်.</p>
+      </section>
+
+      <section class="card" data-inspector="quiz">
+        <h2>🧠 ဉာဏ်စမ်း — မေးခွန်း အမျိုးအစား & ထည့်သွင်းရန်</h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="cat" data-category="general">📚 ဗဟုသုတ</button>
+          <button class="cat" data-category="dhamma">🙏 တရားတော်</button>
+        </div>
+        <div id="quizNow" class="mut">မေးခွန်း မရှိသေးပါ</div>
+        <label>မေးခွန်း</label>
+        <input type="text" id="qText" placeholder="မေးခွန်း ရိုက်ပါ" style="width:100%">
+        <label>ရွေးစရာ (A–D)</label>
+        <div class="row">
+          <input type="text" id="qA" placeholder="A"><input type="text" id="qB" placeholder="B">
+          <input type="text" id="qC" placeholder="C"><input type="text" id="qD" placeholder="D">
+        </div>
+        <label>အဖြေမှန်</label>
+        <div class="row">
+          <select id="qCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+          <button class="primary" id="btnAddQ">မေးခွန်းထည့်မယ်</button>
+          <span class="mut" id="qMsg"></span>
+        </div>
+      </section>
+
+      <section class="card" data-inspector="debate">
+        <h2>🗣️ စကားစစ်ထိုး (Debate) & ကြိုးဆွဲ အသင်းရွေးရန်</h2>
+        <p class="mut">Comment "1" = ဘယ်၊ "2" = ညာ။ Like = ၁ မဲ၊ Gift = ၃ မဲ။</p>
+        <div class="row">
+          <button class="cat debate-mode" data-mode="player">👤 ကစားသမား</button>
+          <button class="cat debate-mode" data-mode="team">🛡️ အသင်း</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="cat debate-league" data-league="premier">Premier</button>
+          <button class="cat debate-league" data-league="serie-a">Serie A</button>
+          <button class="cat debate-league" data-league="laliga">LaLiga</button>
+          <button class="cat debate-league" data-league="bundesliga">Bundesliga</button>
+          <button class="cat debate-league" data-league="ligue-1">Ligue 1</button>
+        </div>
+        <label>ဘယ် (၁)</label>
+        <div class="row"><select id="debateASelect" style="flex:1"></select></div>
+        <div class="row" style="margin-top:4px">
+          <input type="text" id="debateAName" placeholder="Custom နာမည်">
+          <input type="text" id="debateAPhoto" placeholder="Custom ဓာတ်ပုံ / logo URL">
+        </div>
+        <label>ညာ (၂)</label>
+        <div class="row"><select id="debateBSelect" style="flex:1"></select></div>
+        <div class="row" style="margin-top:4px">
+          <input type="text" id="debateBName" placeholder="Custom နာမည်">
+          <input type="text" id="debateBPhoto" placeholder="Custom ဓာတ်ပုံ / logo URL">
+        </div>
+        <label>ခေါင်းစဉ် & ကြာချိန် (မိနစ်)</label>
+        <div class="row">
+          <input type="text" id="debateTitle" value="ဘယ်သူက ပိုတော်လဲ?" style="flex:1">
+          <input type="number" id="debateMinutes" value="60" min="1" max="180" step="1" style="width:90px">
+          <button class="primary" id="btnSetDebate">Debate သိမ်းမယ်</button>
+        </div>
+        <span class="mut" id="debateMsg"></span>
+        <div class="kv"><span>မဲ</span><b id="debateVotes">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="yama">
+        <h2>⚖️ ယမမင်း စီရင်ခန်း — နတ်ပြည် vs ငရဲ</h2>
+        <div class="kv"><span>တန်းစီနေသူ</span><b id="yamaQueue">—</b></div>
+        <div class="kv"><span>စီရင်ခံနေသူ</span><b id="yamaCurrent">—</b></div>
+        <div class="kv"><span>မဲ (နတ်ပြည် : ငရဲ) • လာဘ်</span><b id="yamaVotes">—</b></div>
+        <div class="kv"><span>စုစုပေါင်း (နတ်ပြည် • ငရဲ)</span><b id="yamaScore">—</b></div>
+        <label>တစ်ယောက်ကို စီရင်ချိန် (စက္ကန့်)</label>
+        <div class="row">
+          <input type="number" id="yamaJudgeSecs" value="15" min="2" max="60" step="1" style="width:90px">
+          <button id="btnSetYama">သိမ်းမယ်</button>
+          <span class="mut" id="yamaMsg"></span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="btnJudgeHeaven">☁️ နတ်ပြည်သို့ ပို့မယ်</button>
+          <button class="danger" id="btnJudgeHell">🔥 ငရဲသို့ ပို့မယ်</button>
+        </div>
+      </section>
+
+      <section class="card" data-inspector="squid">
+        <h2>🦑 Squid Game — မီးနီ မီးစိမ်း + မှန်တံတား</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button class="squid-mode" data-mode="redlight">🔴🟢 မီးနီ မီးစိမ်း</button>
+          <button class="squid-mode" data-mode="glass">🪟 မှန်တံတား</button>
+        </div>
+        <div class="kv"><span>Mode</span><b id="squidMode">မီးနီ မီးစိမ်း</b></div>
+        <div class="kv"><span>ကစားသမား</span><b id="squidPlayers">—</b></div>
+        <div class="kv"><span>မီး</span><b id="squidLight">🟢 မီးစိမ်း</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="squidWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="chairs">
+        <h2>🪑 ထိုင်ခုံလုပွဲ — Musical Chairs</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="chairsPhase">—</b></div>
+        <div class="kv"><span>ကစားသမား</span><b id="chairsPlayers">—</b></div>
+        <div class="kv"><span>ထိုင်ခုံ</span><b id="chairsCount">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="chairsWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="slap">
+        <h2>👋 ပါးရိုက်ကွင်း — Slap Arena</h2>
+        <div class="kv"><span>Champion 👑</span><b id="slapChampion">—</b></div>
+        <div class="kv"><span>Challenger</span><b id="slapChallenger">—</b></div>
+        <div class="kv"><span>HP</span><b id="slapHp">—</b></div>
+        <div class="kv"><span>တန်းစီနေသူ</span><b id="slapQueue">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="slapWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="dance">
+        <h2>🕺 ကခုန်ပွဲ — Dance Floor</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="dancePhase">—</b></div>
+        <div class="kv"><span>ကခုန်နေသူ</span><b id="danceDancers">—</b></div>
+        <div class="kv"><span>Hype</span><b id="danceHype">—</b></div>
+        <div class="kv"><span>🔦 Spotlight</span><b id="danceSpotlight">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="marble">
+        <h2>🔴 မာဘယ်ပြိုင်ပွဲ — Marble Race</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="marblePhase">—</b></div>
+        <div class="kv"><span>မာဘယ်</span><b id="marbleRacers">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="marbleLeader">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="marbleWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="evo">
+        <h2>👾 မွန်းစတား — Evo Monster</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="evoPhase">—</b></div>
+        <div class="kv"><span>မွန်းစတား</span><b id="evoMonsters">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="evoLeader">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="evoWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="stick">
+        <h2>🥊 တုတ်ဒိုင်း — Stick Fighters</h2>
+        <div class="kv"><span>Champion 👑</span><b id="stickChampion">—</b></div>
+        <div class="kv"><span>Challenger</span><b id="stickChallenger">—</b></div>
+        <div class="kv"><span>HP</span><b id="stickHp">—</b></div>
+        <div class="kv"><span>လက်နက်</span><b id="stickClasses">—</b></div>
+        <div class="kv"><span>တန်းစီနေသူ</span><b id="stickQueue">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="stickWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="battle">
+        <h2>💥 တိုက်ပွဲကွင်း — Battle Arena</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="battlePhase">—</b></div>
+        <div class="kv"><span>အသင်းများ</span><b id="battleTeams">—</b></div>
+        <div class="kv"><span>သတ်ပြီးသား (A : B)</span><b id="battleKills">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="battleWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="horse">
+        <h2>🏇 မြင်းပြိုင်ပွဲ — Horse Racing</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="horsePhase">—</b></div>
+        <div class="kv"><span>မြင်းများ</span><b id="horseLanes">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="horseLeader">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="horseWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="tower">
+        <h2>🗼 မျှော်စင်တိုက်ပွဲ — Tower Battle</h2>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="towerNameA" value="ယောက်ျားလေးအသင်း" style="flex:1">
+          <input type="text" id="towerNameB" value="မိန်းကလေးအသင်း" style="flex:1">
+          <button id="btnSetTowerTeams">သိမ်းမယ်</button>
+        </div>
+        <span class="mut" id="towerMsg"></span>
+        <div class="kv"><span>အခြေအနေ</span><b id="towerPhase">—</b></div>
+        <div class="kv"><span>ရှေ့တန်း</span><b id="towerPos">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="towerWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="football">
+        <h2>⚽ ဘောလုံးတွန်းပွဲ — Football Push</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="footballPhase">—</b></div>
+        <div class="kv"><span>ဂိုးများ (A : B)</span><b id="footballGoals">—</b></div>
+        <div class="kv"><span>ဘောလုံး</span><b id="footballPos">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="footballWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="snake">
+        <h2>🐍 မြွေ — Snake</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="snakePhase">—</b></div>
+        <div class="kv"><span>ပန်းသီး စားပြီးသား</span><b id="snakeScore">—</b></div>
+        <div class="kv"><span>မြွေ အရှည်</span><b id="snakeLength">—</b></div>
+        <div class="kv"><span>ပန်းသီး အများဆုံး ကျွေးသူ</span><b id="snakeTopFeeder">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="snakeWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="math">
+        <h2>🧮 သင်္ချာပြိုင်ပွဲ — Math Race</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="mathPhase">—</b></div>
+        <div class="kv"><span>မေးခွန်း</span><b id="mathQuestion">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="mathTop">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="mathWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="stairs">
+        <h2>🪜 လှေကားတက် ၁၀၀၀ — Stair Climb 1000</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="stairsPhase">—</b></div>
+        <div class="kv"><span>အမြင့်</span><b id="stairsHeight">—</b></div>
+        <div class="kv"><span>တက်အကူဆုံး</span><b id="stairsTop">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="stairsWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="tightrope">
+        <h2>🪢 ကြိုးတန်းလမ်းလျှောက် — Tightrope</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="tightropePhase">—</b></div>
+        <div class="kv"><span>ဖြတ်ပြီးသား</span><b id="tightropeProgress">—</b></div>
+        <div class="kv"><span>ဟန်ချက်</span><b id="tightropeBalance">—</b></div>
+        <div class="kv"><span>ထိန်းအကူဆုံး</span><b id="tightropeTop">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="tightropeWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="blob">
+        <h2>🫧 ဘလော့ဗ်တိုက်ပွဲ — Blob Brawl</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="blobPhase">—</b></div>
+        <div class="kv"><span>Blob များ</span><b id="blobBlobs">—</b></div>
+        <div class="kv"><span>ကျန်နေသူ</span><b id="blobAlive">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="blobWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="pimple">
+        <h2>🫧 ဝက်ခြံဖောက်ပွဲ — Pimple Popper</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="pimplePhase">—</b></div>
+        <div class="kv"><span>ဝက်ခြံ အရေအတွက်</span><b id="pimpleCount">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="pimpleTop">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="pimpleWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="tank">
+        <h2>🛡️ တင့်ကားတိုက်ပွဲ — Tank Battle</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="tankPhase">—</b></div>
+        <div class="kv"><span>တင့်ကားများ</span><b id="tankTanks">—</b></div>
+        <div class="kv"><span>ကျန်နေသူ</span><b id="tankAlive">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="tankTop">—</b></div>
+        <div class="kv"><span>နိုင်သူ</span><b id="tankWinner">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="boss">
+        <h2>😈 ဘီလူးတိုက်ပွဲ — Boss Battle</h2>
+        <div class="kv"><span>အခြေအနေ</span><b id="bossPhase">—</b></div>
+        <div class="kv"><span>ဘီလူး</span><b id="bossLevel">—</b></div>
+        <div class="kv"><span>HP</span><b id="bossHp">—</b></div>
+        <div class="kv"><span>ဦးဆောင်သူ</span><b id="bossTop">—</b></div>
+        <div class="kv"><span>MVP</span><b id="bossMvp">—</b></div>
+      </section>
+
+      <section class="card" data-inspector="uno">
+        <h2>🃏 UNO — ကတ်ဂိမ်း</h2>
+        <div class="row">
+          <button class="primary" id="btnCreateUno">🃏 UNO အခန်း ဖွင့်မယ်</button>
+          <button id="btnAddUnoBot">🤖 Bot ထည့်မယ်</button>
+        </div>
+        <div id="unoRoomBox" style="margin-top:10px"><p class="mut">အခန်း မဖွင့်ရသေးပါ</p></div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="btnStartUno">▶️ UNO ပွဲစ</button>
+          <button class="danger" id="btnEndUno">⏹️ အခန်း ပိတ်မယ်</button>
+          <span class="mut" id="unoMsg"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR: Soundboard, Test, URLs, Live Feed, Top Gifters -->
+  <aside class="col-right">
+    <div class="tab-bar" id="rightTabs">
+      <button class="tab-btn active" data-tab="sfx">🔊 အသံ</button>
+      <button class="tab-btn" data-tab="test">🧪 စမ်းသပ်</button>
+      <button class="tab-btn" data-tab="urls">🔗 URLs</button>
+    </div>
+
+    <div class="tab-pane active" id="pane-sfx">
+      <section class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">🎛️ Soundboard (Overlay SFX)</h3>
+        </div>
+        <div class="sfx-grid" id="sfxGrid">
+          <button class="sfx-pad" data-sfx="laugh"><span class="ico">😂</span>ရယ်သံ</button>
+          <button class="sfx-pad" data-sfx="clap"><span class="ico">👏</span>လက်ခုပ်</button>
+          <button class="sfx-pad" data-sfx="airhorn"><span class="ico">📢</span>Air horn</button>
+          <button class="sfx-pad" data-sfx="wow"><span class="ico">🤩</span>ဝိုး</button>
+          <button class="sfx-pad" data-sfx="boo"><span class="ico">👎</span>Boo</button>
+          <button class="sfx-pad" data-sfx="fail"><span class="ico">😢</span>ရှုံးပြီ</button>
+          <button class="sfx-pad" data-sfx="boing"><span class="ico">🦘</span>Boing</button>
+          <button class="sfx-pad" data-sfx="gong"><span class="ico">🪘</span>မောင်း</button>
+          <button class="sfx-pad" data-sfx="correct"><span class="ico">✅</span>မှန်တယ်</button>
+          <button class="sfx-pad" data-sfx="wrong"><span class="ico">❌</span>မှားတယ်</button>
+          <button class="sfx-pad" data-sfx="bell"><span class="ico">🔔</span>နာရီသံ</button>
+          <button class="sfx-pad" data-sfx="gallop"><span class="ico">🐎</span>မြင်းခွာ</button>
+          <button class="sfx-pad" data-sfx="win"><span class="ico">🏆</span>Win</button>
+          <button class="sfx-pad" data-sfx="bruh"><span class="ico">💀</span>Bruh</button>
+          <button class="sfx-pad" data-sfx="pew"><span class="ico">🔫</span>Pew</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="tab-pane" id="pane-test">
+      <section class="panel">
+        <div class="panel-head"><h3 class="panel-title">🧪 စမ်းသပ်မှု (Test Events)</h3></div>
+        <label>စမ်းသပ် comment ပို့မယ်</label>
+        <div class="row">
+          <input type="text" id="testText" placeholder='ဥပမာ 1, 2, A, L, R'>
+          <button class="primary" id="btnTestChat">ပို့မယ်</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnTestLike" style="flex:1">❤️ Like</button>
+          <button id="btnTestGift" style="flex:1">🎁 Gift</button>
+          <button id="btnTestJoin" style="flex:1">👋 Join</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="tab-pane" id="pane-urls">
+      <section class="panel" style="max-height:300px;overflow-y:auto">
+        <div class="panel-head"><h3 class="panel-title">🖥️ OBS / LIVE Studio URLs</h3></div>
+        <code class="url" id="urlMain"></code>
+        <div class="row"><button class="acc" id="btnCopyMain" style="width:100%">📋 Main Overlay URL ကူးမယ်</button></div>
+        <span class="mut" id="copyMsg"></span>
+        <details style="margin-top:8px">
+          <summary class="mut" style="cursor:pointer">Game & Scene သီးသန့် URLs</summary>
+          <code class="url" id="urlHall"></code><code class="url" id="urlBar"></code><code class="url" id="urlClub"></code>
+          <code class="url" id="urlProtest"></code><code class="url" id="urlFestival"></code><code class="url" id="urlPrinter"></code>
+          <code class="url" id="urlTug"></code><code class="url" id="urlQuiz"></code><code class="url" id="urlPen"></code>
+          <code class="url" id="urlRace"></code><code class="url" id="urlDebate"></code><code class="url" id="urlUno"></code>
+          <code class="url" id="urlYama"></code><code class="url" id="urlSquid"></code><code class="url" id="urlChairs"></code>
+          <code class="url" id="urlSlap"></code><code class="url" id="urlDance"></code><code class="url" id="urlMarble"></code>
+          <code class="url" id="urlEvo"></code><code class="url" id="urlStick"></code><code class="url" id="urlBattle"></code>
+          <code class="url" id="urlHorse"></code><code class="url" id="urlTower"></code><code class="url" id="urlFootball"></code>
+          <code class="url" id="urlSnake"></code><code class="url" id="urlMath"></code><code class="url" id="urlStairs"></code>
+          <code class="url" id="urlTightrope"></code><code class="url" id="urlBlob"></code><code class="url" id="urlPimple"></code>
+          <code class="url" id="urlTank"></code><code class="url" id="urlBoss"></code><code class="url" id="urlGamelist"></code>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel" style="flex:1;display:flex;flex-direction:column;min-height:220px">
+      <div class="panel-head"><h3 class="panel-title">💬 Live Activity Feed</h3></div>
+      <div id="feed" style="flex:1"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3 class="panel-title">👑 Top Gifters (VIP)</h3></div>
+      <div id="giftersBox"><p class="mut">Gift ပို့သူ မရှိသေးပါ</p></div>
+    </section>
+  </aside>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/dashboard.js"></script>
+</body>
+</html>

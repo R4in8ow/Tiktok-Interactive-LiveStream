@@ -1,0 +1,626 @@
+{
+ "nilar/and": {
+  "text": "နဲ့",
+  "source": "edge-proxy",
+  "bytes": 4269,
+  "durationSec": 0.6,
+  "meanDb": -22,
+  "sampleRate": 24000
+ },
+ "thiha/and": {
+  "text": "နဲ့",
+  "source": "edge-proxy",
+  "bytes": 3693,
+  "durationSec": 0.52,
+  "meanDb": -26.3,
+  "sampleRate": 24000
+ },
+ "nilar/draw": {
+  "text": "သရေကျသွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 10173,
+  "durationSec": 1.61,
+  "meanDb": -21.5,
+  "sampleRate": 24000
+ },
+ "thiha/draw": {
+  "text": "သရေကျသွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9165,
+  "durationSec": 1.42,
+  "meanDb": -23.7,
+  "sampleRate": 24000
+ },
+ "nilar/gift": {
+  "text": "က Gift ပို့လိုက်ပါပြီ! ကျေးဇူးတင်ပါတယ်!",
+  "source": "edge-proxy",
+  "bytes": 16365,
+  "durationSec": 2.62,
+  "meanDb": -22.6,
+  "sampleRate": 24000
+ },
+ "thiha/gift": {
+  "text": "က Gift ပို့လိုက်ပါပြီ! ကျေးဇူးတင်ပါတယ်!",
+  "source": "edge-proxy",
+  "bytes": 15069,
+  "durationSec": 2.41,
+  "meanDb": -23.7,
+  "sampleRate": 24000
+ },
+ "nilar/hype": {
+  "text": "ပွဲမစခင် လေတိုက်ကြမယ်!",
+  "source": "edge-proxy",
+  "bytes": 13197,
+  "durationSec": 2.09,
+  "meanDb": -23.6,
+  "sampleRate": 24000
+ },
+ "thiha/hype": {
+  "text": "ပွဲမစခင် လေတိုက်ကြမယ်!",
+  "source": "edge-proxy",
+  "bytes": 12045,
+  "durationSec": 1.9,
+  "meanDb": -24.3,
+  "sampleRate": 24000
+ },
+ "nilar/join": {
+  "text": "ဝင်လာပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 7725,
+  "durationSec": 1.18,
+  "meanDb": -22.2,
+  "sampleRate": 24000
+ },
+ "thiha/join": {
+  "text": "ဝင်လာပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 6861,
+  "durationSec": 1.04,
+  "meanDb": -22.1,
+  "sampleRate": 24000
+ },
+ "nilar/lead": {
+  "text": "ဦးဆောင်နေပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9165,
+  "durationSec": 1.44,
+  "meanDb": -23.5,
+  "sampleRate": 24000
+ },
+ "thiha/lead": {
+  "text": "ဦးဆောင်နေပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 7581,
+  "durationSec": 1.18,
+  "meanDb": -27.2,
+  "sampleRate": 24000
+ },
+ "nilar/n1": {
+  "text": "တစ်",
+  "source": "edge-proxy",
+  "bytes": 3549,
+  "durationSec": 0.49,
+  "meanDb": -30.2,
+  "sampleRate": 24000
+ },
+ "thiha/n1": {
+  "text": "တစ်",
+  "source": "edge-proxy",
+  "bytes": 3405,
+  "durationSec": 0.46,
+  "meanDb": -34.5,
+  "sampleRate": 24000
+ },
+ "nilar/n2": {
+  "text": "နှစ်",
+  "source": "edge-proxy",
+  "bytes": 4269,
+  "durationSec": 0.6,
+  "meanDb": -25.8,
+  "sampleRate": 24000
+ },
+ "thiha/n2": {
+  "text": "နှစ်",
+  "source": "edge-proxy",
+  "bytes": 3693,
+  "durationSec": 0.52,
+  "meanDb": -29.1,
+  "sampleRate": 24000
+ },
+ "nilar/n3": {
+  "text": "သုံး",
+  "source": "edge-proxy",
+  "bytes": 4557,
+  "durationSec": 0.65,
+  "meanDb": -24.5,
+  "sampleRate": 24000
+ },
+ "thiha/n3": {
+  "text": "သုံး",
+  "source": "edge-proxy",
+  "bytes": 4125,
+  "durationSec": 0.58,
+  "meanDb": -22.2,
+  "sampleRate": 24000
+ },
+ "nilar/n4": {
+  "text": "လေး",
+  "source": "edge-proxy",
+  "bytes": 4701,
+  "durationSec": 0.69,
+  "meanDb": -22.2,
+  "sampleRate": 24000
+ },
+ "thiha/n4": {
+  "text": "လေး",
+  "source": "edge-proxy",
+  "bytes": 4701,
+  "durationSec": 0.69,
+  "meanDb": -21.6,
+  "sampleRate": 24000
+ },
+ "nilar/n5": {
+  "text": "ငါး",
+  "source": "edge-proxy",
+  "bytes": 4989,
+  "durationSec": 0.73,
+  "meanDb": -24.4,
+  "sampleRate": 24000
+ },
+ "thiha/n5": {
+  "text": "ငါး",
+  "source": "edge-proxy",
+  "bytes": 4845,
+  "durationSec": 0.71,
+  "meanDb": -23.9,
+  "sampleRate": 24000
+ },
+ "nilar/num": {
+  "text": "နံပါတ်",
+  "source": "edge-proxy",
+  "bytes": 4989,
+  "durationSec": 0.73,
+  "meanDb": -22.3,
+  "sampleRate": 24000
+ },
+ "thiha/num": {
+  "text": "နံပါတ်",
+  "source": "edge-proxy",
+  "bytes": 4989,
+  "durationSec": 0.74,
+  "meanDb": -22.4,
+  "sampleRate": 24000
+ },
+ "nilar/race_run": {
+  "text": "အပြေးပြိုင်ပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 11181,
+  "durationSec": 1.75,
+  "meanDb": -23,
+  "sampleRate": 24000
+ },
+ "thiha/race_run": {
+  "text": "အပြေးပြိုင်ပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 10029,
+  "durationSec": 1.57,
+  "meanDb": -24.8,
+  "sampleRate": 24000
+ },
+ "nilar/race_swim": {
+  "text": "ရေကူးပြိုင်ပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 12477,
+  "durationSec": 1.97,
+  "meanDb": -21.6,
+  "sampleRate": 24000
+ },
+ "thiha/race_swim": {
+  "text": "ရေကူးပြိုင်ပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 10605,
+  "durationSec": 1.66,
+  "meanDb": -24,
+  "sampleRate": 24000
+ },
+ "nilar/team_arsenal": {
+  "text": "Arsenal",
+  "source": "edge-proxy",
+  "bytes": 5709,
+  "durationSec": 0.86,
+  "meanDb": -22.9,
+  "sampleRate": 24000
+ },
+ "thiha/team_arsenal": {
+  "text": "Arsenal",
+  "source": "edge-proxy",
+  "bytes": 5853,
+  "durationSec": 0.87,
+  "meanDb": -22.5,
+  "sampleRate": 24000
+ },
+ "nilar/team_aston_villa": {
+  "text": "Aston Villa",
+  "source": "edge-proxy",
+  "bytes": 7293,
+  "durationSec": 1.11,
+  "meanDb": -20.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_aston_villa": {
+  "text": "Aston Villa",
+  "source": "edge-proxy",
+  "bytes": 7581,
+  "durationSec": 1.16,
+  "meanDb": -21.8,
+  "sampleRate": 24000
+ },
+ "nilar/team_bournemouth": {
+  "text": "Bournemouth",
+  "source": "edge-proxy",
+  "bytes": 5421,
+  "durationSec": 0.8,
+  "meanDb": -17.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_bournemouth": {
+  "text": "Bournemouth",
+  "source": "edge-proxy",
+  "bytes": 5565,
+  "durationSec": 0.83,
+  "meanDb": -20.3,
+  "sampleRate": 24000
+ },
+ "nilar/team_brentford": {
+  "text": "Brentford",
+  "source": "edge-proxy",
+  "bytes": 5421,
+  "durationSec": 0.81,
+  "meanDb": -20.8,
+  "sampleRate": 24000
+ },
+ "thiha/team_brentford": {
+  "text": "Brentford",
+  "source": "edge-proxy",
+  "bytes": 5565,
+  "durationSec": 0.83,
+  "meanDb": -21.6,
+  "sampleRate": 24000
+ },
+ "nilar/team_brighton": {
+  "text": "Brighton and Hove Albion",
+  "source": "edge-proxy",
+  "bytes": 10605,
+  "durationSec": 1.67,
+  "meanDb": -21.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_brighton": {
+  "text": "Brighton and Hove Albion",
+  "source": "edge-proxy",
+  "bytes": 9741,
+  "durationSec": 1.51,
+  "meanDb": -20.3,
+  "sampleRate": 24000
+ },
+ "nilar/team_chelsea": {
+  "text": "Chelsea",
+  "source": "edge-proxy",
+  "bytes": 5853,
+  "durationSec": 0.88,
+  "meanDb": -23,
+  "sampleRate": 24000
+ },
+ "thiha/team_chelsea": {
+  "text": "Chelsea",
+  "source": "edge-proxy",
+  "bytes": 6285,
+  "durationSec": 0.95,
+  "meanDb": -20.3,
+  "sampleRate": 24000
+ },
+ "nilar/team_coventry": {
+  "text": "Coventry City",
+  "source": "edge-proxy",
+  "bytes": 7725,
+  "durationSec": 1.19,
+  "meanDb": -20.6,
+  "sampleRate": 24000
+ },
+ "thiha/team_coventry": {
+  "text": "Coventry City",
+  "source": "edge-proxy",
+  "bytes": 7437,
+  "durationSec": 1.13,
+  "meanDb": -20,
+  "sampleRate": 24000
+ },
+ "nilar/team_crystal_palace": {
+  "text": "Crystal Palace",
+  "source": "edge-proxy",
+  "bytes": 8157,
+  "durationSec": 1.25,
+  "meanDb": -20.2,
+  "sampleRate": 24000
+ },
+ "thiha/team_crystal_palace": {
+  "text": "Crystal Palace",
+  "source": "edge-proxy",
+  "bytes": 8013,
+  "durationSec": 1.24,
+  "meanDb": -21.1,
+  "sampleRate": 24000
+ },
+ "nilar/team_everton": {
+  "text": "Everton",
+  "source": "edge-proxy",
+  "bytes": 5565,
+  "durationSec": 0.83,
+  "meanDb": -22.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_everton": {
+  "text": "Everton",
+  "source": "edge-proxy",
+  "bytes": 5565,
+  "durationSec": 0.82,
+  "meanDb": -24.5,
+  "sampleRate": 24000
+ },
+ "nilar/team_forest": {
+  "text": "Nottingham Forest",
+  "source": "edge-proxy",
+  "bytes": 8301,
+  "durationSec": 1.28,
+  "meanDb": -18.3,
+  "sampleRate": 24000
+ },
+ "thiha/team_forest": {
+  "text": "Nottingham Forest",
+  "source": "edge-proxy",
+  "bytes": 8301,
+  "durationSec": 1.29,
+  "meanDb": -20.1,
+  "sampleRate": 24000
+ },
+ "nilar/team_fulham": {
+  "text": "Fulham",
+  "source": "edge-proxy",
+  "bytes": 5853,
+  "durationSec": 0.87,
+  "meanDb": -19.7,
+  "sampleRate": 24000
+ },
+ "thiha/team_fulham": {
+  "text": "Fulham",
+  "source": "edge-proxy",
+  "bytes": 5709,
+  "durationSec": 0.84,
+  "meanDb": -21.2,
+  "sampleRate": 24000
+ },
+ "nilar/team_hull": {
+  "text": "Hull City",
+  "source": "edge-proxy",
+  "bytes": 6573,
+  "durationSec": 0.99,
+  "meanDb": -19.9,
+  "sampleRate": 24000
+ },
+ "thiha/team_hull": {
+  "text": "Hull City",
+  "source": "edge-proxy",
+  "bytes": 6141,
+  "durationSec": 0.92,
+  "meanDb": -21,
+  "sampleRate": 24000
+ },
+ "nilar/team_ipswich": {
+  "text": "Ipswich Town",
+  "source": "edge-proxy",
+  "bytes": 7869,
+  "durationSec": 1.21,
+  "meanDb": -22.6,
+  "sampleRate": 24000
+ },
+ "thiha/team_ipswich": {
+  "text": "Ipswich Town",
+  "source": "edge-proxy",
+  "bytes": 7293,
+  "durationSec": 1.11,
+  "meanDb": -22.1,
+  "sampleRate": 24000
+ },
+ "nilar/team_leeds": {
+  "text": "Leeds United",
+  "source": "edge-proxy",
+  "bytes": 7149,
+  "durationSec": 1.1,
+  "meanDb": -19.2,
+  "sampleRate": 24000
+ },
+ "thiha/team_leeds": {
+  "text": "Leeds United",
+  "source": "edge-proxy",
+  "bytes": 7005,
+  "durationSec": 1.07,
+  "meanDb": -20.7,
+  "sampleRate": 24000
+ },
+ "nilar/team_liverpool": {
+  "text": "Liverpool",
+  "source": "edge-proxy",
+  "bytes": 6717,
+  "durationSec": 1.03,
+  "meanDb": -20.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_liverpool": {
+  "text": "Liverpool",
+  "source": "edge-proxy",
+  "bytes": 6141,
+  "durationSec": 0.92,
+  "meanDb": -21.9,
+  "sampleRate": 24000
+ },
+ "nilar/team_man_city": {
+  "text": "Manchester City",
+  "source": "edge-proxy",
+  "bytes": 8589,
+  "durationSec": 1.33,
+  "meanDb": -20.6,
+  "sampleRate": 24000
+ },
+ "thiha/team_man_city": {
+  "text": "Manchester City",
+  "source": "edge-proxy",
+  "bytes": 8301,
+  "durationSec": 1.28,
+  "meanDb": -20,
+  "sampleRate": 24000
+ },
+ "nilar/team_man_utd": {
+  "text": "Manchester United",
+  "source": "edge-proxy",
+  "bytes": 9165,
+  "durationSec": 1.42,
+  "meanDb": -19.4,
+  "sampleRate": 24000
+ },
+ "thiha/team_man_utd": {
+  "text": "Manchester United",
+  "source": "edge-proxy",
+  "bytes": 8877,
+  "durationSec": 1.39,
+  "meanDb": -20,
+  "sampleRate": 24000
+ },
+ "nilar/team_newcastle": {
+  "text": "Newcastle United",
+  "source": "edge-proxy",
+  "bytes": 9309,
+  "durationSec": 1.45,
+  "meanDb": -19.1,
+  "sampleRate": 24000
+ },
+ "thiha/team_newcastle": {
+  "text": "Newcastle United",
+  "source": "edge-proxy",
+  "bytes": 8445,
+  "durationSec": 1.3,
+  "meanDb": -21.4,
+  "sampleRate": 24000
+ },
+ "nilar/team_spurs": {
+  "text": "Tottenham Hotspur",
+  "source": "edge-proxy",
+  "bytes": 8301,
+  "durationSec": 1.27,
+  "meanDb": -20.2,
+  "sampleRate": 24000
+ },
+ "thiha/team_spurs": {
+  "text": "Tottenham Hotspur",
+  "source": "edge-proxy",
+  "bytes": 8157,
+  "durationSec": 1.26,
+  "meanDb": -20.9,
+  "sampleRate": 24000
+ },
+ "nilar/team_sunderland": {
+  "text": "Sunderland",
+  "source": "edge-proxy",
+  "bytes": 6573,
+  "durationSec": 0.99,
+  "meanDb": -18.8,
+  "sampleRate": 24000
+ },
+ "thiha/team_sunderland": {
+  "text": "Sunderland",
+  "source": "edge-proxy",
+  "bytes": 6573,
+  "durationSec": 0.99,
+  "meanDb": -19.6,
+  "sampleRate": 24000
+ },
+ "nilar/tug_start": {
+  "text": "ကြိုးဆွဲပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 10461,
+  "durationSec": 1.65,
+  "meanDb": -21.2,
+  "sampleRate": 24000
+ },
+ "thiha/tug_start": {
+  "text": "ကြိုးဆွဲပွဲ စပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9741,
+  "durationSec": 1.51,
+  "meanDb": -23.6,
+  "sampleRate": 24000
+ },
+ "nilar/uno_end": {
+  "text": "UNO ပွဲပြီးသွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 11037,
+  "durationSec": 1.75,
+  "meanDb": -20.9,
+  "sampleRate": 24000
+ },
+ "thiha/uno_end": {
+  "text": "UNO ပွဲပြီးသွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9453,
+  "durationSec": 1.48,
+  "meanDb": -23.1,
+  "sampleRate": 24000
+ },
+ "nilar/uno_start": {
+  "text": "UNO ပွဲစပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9597,
+  "durationSec": 1.5,
+  "meanDb": -21,
+  "sampleRate": 24000
+ },
+ "thiha/uno_start": {
+  "text": "UNO ပွဲစပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 8157,
+  "durationSec": 1.27,
+  "meanDb": -24.8,
+  "sampleRate": 24000
+ },
+ "nilar/uno_win": {
+  "text": "UNO နိုင်သွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 9597,
+  "durationSec": 1.51,
+  "meanDb": -20.4,
+  "sampleRate": 24000
+ },
+ "thiha/uno_win": {
+  "text": "UNO နိုင်သွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 8877,
+  "durationSec": 1.37,
+  "meanDb": -22.6,
+  "sampleRate": 24000
+ },
+ "nilar/win": {
+  "text": "နိုင်သွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 8013,
+  "durationSec": 1.24,
+  "meanDb": -21.6,
+  "sampleRate": 24000
+ },
+ "thiha/win": {
+  "text": "နိုင်သွားပါပြီ!",
+  "source": "edge-proxy",
+  "bytes": 7581,
+  "durationSec": 1.17,
+  "meanDb": -21.4,
+  "sampleRate": 24000
+ }
+}
