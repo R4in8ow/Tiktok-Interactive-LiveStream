@@ -93,9 +93,9 @@ const GAMELIST_CATEGORIES = [
   { key: 'race', icon: '🏁', name: 'ပြိုင်ပွဲ', color: '#f59e0b', games: ['race', 'marble', 'penalty', 'horse', 'stairs'] },
   { key: 'luck', icon: '🎲', name: 'ကံ + ရှင်သန်မှု', color: '#a855f7', games: ['chairs', 'squid', 'yama', 'snake', 'tightrope', 'tank'] },
   { key: 'mind', icon: '🧠', name: 'ဉာဏ် + ကတ်', color: '#22c55e', games: ['quiz', 'uno', 'math'] },
-  { key: 'party', icon: '🎉', name: 'ပါတီ + ဆင့်ကဲ', color: '#ec4899', games: ['dance', 'evo', 'blob', 'pimple'] },
+  { key: 'party', icon: '🎉', name: 'ပါတီ + ဆင့်ကဲ', color: '#ec4899', games: ['dance', 'evo', 'blob', 'pimple', 'flight'] },
 ];
-const GAMELIST_ORDER = ['slap', 'stick', 'tugofwar', 'battle', 'debate', 'tower', 'football', 'race', 'marble', 'penalty', 'horse', 'stairs', 'chairs', 'squid', 'yama', 'snake', 'tightrope', 'tank', 'quiz', 'uno', 'math', 'dance', 'evo', 'blob', 'pimple', 'boss']; // menu order = vote digits 1-26 (v26: boss #26, coop)
+const GAMELIST_ORDER = ['slap', 'stick', 'tugofwar', 'battle', 'debate', 'tower', 'football', 'race', 'marble', 'penalty', 'horse', 'stairs', 'chairs', 'squid', 'yama', 'snake', 'tightrope', 'tank', 'quiz', 'uno', 'math', 'dance', 'evo', 'blob', 'pimple', 'boss', 'flight']; // menu order = vote digits 1-27 (v27: flight #27)
 // Dance Floor (ကခုန်ပွဲ): the chat IS the crowd. Any chat joins as a
 // dancer; likes/comments fill the shared hype meter; at 100 the whole
 // floor DROPs (nobody can buy it). A gift spotlights the giver (the floor
@@ -224,6 +224,33 @@ const BLOB_ROUND_MS = 120_000;
 const PIMPLE_MAX = 24;
 const PIMPLE_ROUND_MS = 120_000;
 const PIMPLE_THROTTLE_MS = 1000;
+// Flight Boarding (လေယာဉ်စီးခြင်း, v27): ONE slow loop, no battle. Viewers type "me" / "စီး"
+// to join the boarding queue; the queue boards one by one (every 3s) and gifts board instantly.
+const FLIGHT_CAPACITY = 50;
+const FLIGHT_BOARD_MS = 3000;
+const FLIGHT_FINAL_CALL_MS = 8000;
+const FLIGHT_NEXT_MS = 5000;
+const FLIGHT_GIFT_BUSINESS = 50;
+const FLIGHT_GIFT_LOUNGE = 200;
+const FLIGHT_DESTINATIONS = [
+  { name: 'Bali', nameMy: 'ဘာလီ' },
+  { name: 'Rome', nameMy: 'ရုမ်း' },
+  { name: 'Bangkok', nameMy: 'ဘန်ကောက်' },
+  { name: 'Chiang Mai', nameMy: 'ချင်းမိုင်' },
+  { name: 'Mandalay', nameMy: 'မန္တလေး' },
+  { name: 'Singapore', nameMy: 'စင်ကာပူ' },
+  { name: 'Tokyo', nameMy: 'တိုကျို' },
+  { name: 'Paris', nameMy: 'ပဲရစ်' },
+  { name: 'London', nameMy: 'လန်ဒန်' },
+  { name: 'Seoul', nameMy: 'ဆိုးလ်' },
+  { name: 'Hanoi', nameMy: 'ဟနွိုင်း' },
+  { name: 'Yangon', nameMy: 'ရန်ကုန်' },
+  { name: 'Phuket', nameMy: 'ဖူးခက်' },
+  { name: 'Osaka', nameMy: 'အိုဆာကာ' },
+  { name: 'Dubai', nameMy: 'ဒူဘိုင်း' },
+  { name: 'Sydney', nameMy: 'ဆစ်ဒနီ' },
+  { name: 'New York', nameMy: 'နယူးယောက်' },
+];
 // Tank Battle (တင့်ကားတိုက်ပွဲ, v25 — Livecade rebuild, house style):
 // free-for-all tanks on a pitch arena. Join with "join"; tanks drive and
 // fire on their own (1.5s tick); comment 1/ပစ်/fire fires your tank now;
@@ -349,6 +376,7 @@ const GAMES = {
   pimple: { key: 'pimple', name: 'ဝက်ခြံဖောက်ပွဲ', nameEn: 'Pimple Popper' },
   tank: { key: 'tank', name: 'တင့်ကားတိုက်ပွဲ', nameEn: 'Tank Battle' },
   boss: { key: 'boss', name: 'ဘီလူးတိုက်ပွဲ', nameEn: 'Boss Battle' },
+  flight: { key: 'flight', name: 'လေယာဉ်စီးခြင်း', nameEn: 'Flight Boarding' },
 };
 
 // Race types — one game ('race'), two modes picked on the dashboard.
@@ -612,7 +640,7 @@ const state = {
   },
   // Interactive Game List (menu scene): viewers vote 1-24 for the next game.
   // Votes reset every time the menu opens.
-  gamelist: { votes: { slap: 0, stick: 0, tugofwar: 0, battle: 0, debate: 0, tower: 0, football: 0, race: 0, marble: 0, penalty: 0, horse: 0, stairs: 0, chairs: 0, squid: 0, yama: 0, snake: 0, tightrope: 0, tank: 0, boss: 0, quiz: 0, uno: 0, math: 0, dance: 0, evo: 0, blob: 0, pimple: 0 } },
+  gamelist: { votes: { slap: 0, stick: 0, tugofwar: 0, battle: 0, debate: 0, tower: 0, football: 0, race: 0, marble: 0, penalty: 0, horse: 0, stairs: 0, chairs: 0, squid: 0, yama: 0, snake: 0, tightrope: 0, tank: 0, boss: 0, quiz: 0, uno: 0, math: 0, dance: 0, evo: 0, blob: 0, pimple: 0, flight: 0 } },
   // Musical Chairs: players walk while the music plays; when it stops,
   // "sit" claims one of (alive - 1) chairs. `sat` = chairs claimed (the
   // time-up tiebreak). `hearts` counts likes toward the next Heart hop.
@@ -810,6 +838,20 @@ const state = {
   // Virtual printer: papers floating down the wall. papers: last 12
   // {uid, nickname, text, gold, bornAt} (gold = gift paper).
   printer: { papers: [] },
+  flight: {
+    destIndex: 0,
+    dest: FLIGHT_DESTINATIONS[0].name,
+    destMy: FLIGHT_DESTINATIONS[0].nameMy,
+    flightNo: 'SL 921',
+    gate: 'A6',
+    boarded: [],
+    queue: [],
+    passports: {},
+    lastBoard: null,
+    phase: 'idle',
+    flightsDone: 0,
+    roundEndsAt: null,
+  },
   uno: { room: null }, // UNO room (public/uno.js) — one room at a time; hands stay server-side
   chatFeed: [], // {uid, nickname, text, kind, ts}
   stats: { chats: 0, likes: 0, gifts: 0, joins: 0, follows: 0, shares: 0, diamonds: 0 },
@@ -896,6 +938,9 @@ let pimpleTimer = null; // pimple timer (most pops wins on time)
 let tankTimer = null; // tank timer (last standing / most HP wins on time)
 let tankTickTimer = null; // interval: tanks drive + fire every 1.5s (1s in a duel)
 let bossTimer = null; // boss round timer (180s; time-up = boss wins)
+let flightTickTimer = null; // flight boarding tick (one queued viewer per 3s)
+let flightFinalCallTimer = null; // FINAL CALL -> depart
+let flightNextTimer = null; // departed -> next flight
 let bossCelebrateTimer = null; // 5s celebration between boss kills (next Lv spawns)
 let quizTimer = null;
 let penaltyTimer = null;
@@ -1223,6 +1268,19 @@ function serializeState() {
       winner: state.pimple.winner,
       roundEndsAt: state.pimple.roundEndsAt,
     },
+    flight: {
+      dest: state.flight.dest,
+      destMy: state.flight.destMy,
+      flightNo: state.flight.flightNo,
+      gate: state.flight.gate,
+      boarded: state.flight.boarded.map((b) => ({ ...b })),
+      queue: state.flight.queue.map((q) => ({ ...q })),
+      passports: Object.fromEntries(Object.entries(state.flight.passports).map(([k, v]) => [k, { nickname: v.nickname, stamps: [...v.stamps] }])),
+      lastBoard: state.flight.lastBoard ? { ...state.flight.lastBoard } : null,
+      phase: state.flight.phase,
+      flightsDone: state.flight.flightsDone,
+      roundEndsAt: state.flight.roundEndsAt,
+    },
     festival: { coins: { ...state.festival.coins }, bought: state.festival.bought.map((b) => ({ ...b })) },
     temple: {
       // Merit as a top-10 ranking (dashboard + overlay read the board).
@@ -1284,8 +1342,9 @@ function topScores(map, limit = 5) {
 
 // ------------------------------------------------------------ round flow ---
 function clearTimers() {
-  for (const t of [quizTimer, penaltyTimer, tugTimer, raceTimer, debateTimer, yamaTimer, yamaRevealTimer, squidLightTimer, squidTimer, chairsMusicTimer, chairsSitTimer, chairsTimer, slapTimer, danceDropTimer, danceSpotTimer, danceTimer, marbleTickTimer, marbleTimer, evoTimer, stickHitTimer, stickTimer, battleHitTimer, battleTimer, horseTimer, horseCountdownTimer, towerTimer, footballTimer, footballGoalTimer, snakeTickTimer, snakeTimer, mathQTimer, mathTimer, stairsTimer, tightropeWindTimer, tightropeProgTimer, tightropeTimer, blobTickTimer, blobTimer, pimpleTimer, tankTickTimer, tankTimer, bossTimer, bossCelebrateTimer]) if (t) clearTimeout(t);
-  quizTimer = penaltyTimer = tugTimer = raceTimer = debateTimer = yamaTimer = yamaRevealTimer = squidLightTimer = squidTimer = chairsMusicTimer = chairsSitTimer = chairsTimer = slapTimer = danceDropTimer = danceSpotTimer = danceTimer = marbleTickTimer = marbleTimer = evoTimer = stickHitTimer = stickTimer = battleHitTimer = battleTimer = horseTimer = horseCountdownTimer = towerTimer = footballTimer = footballGoalTimer = snakeTickTimer = snakeTimer = mathQTimer = mathTimer = stairsTimer = tightropeWindTimer = tightropeProgTimer = tightropeTimer = blobTickTimer = blobTimer = pimpleTimer = tankTickTimer = tankTimer = bossTimer = bossCelebrateTimer = null;
+  for (const t of [quizTimer, penaltyTimer, tugTimer, raceTimer, debateTimer, yamaTimer, yamaRevealTimer, squidLightTimer, squidTimer, chairsMusicTimer, chairsSitTimer, chairsTimer, slapTimer, danceDropTimer, danceSpotTimer, danceTimer, marbleTickTimer, marbleTimer, evoTimer, stickHitTimer, stickTimer, battleHitTimer, battleTimer, horseTimer, horseCountdownTimer, towerTimer, footballTimer, footballGoalTimer, snakeTickTimer, snakeTimer, mathQTimer, mathTimer, stairsTimer, tightropeWindTimer, tightropeProgTimer, tightropeTimer, blobTickTimer, blobTimer, pimpleTimer, tankTickTimer, tankTimer, bossTimer, bossCelebrateTimer, flightFinalCallTimer, flightNextTimer]) if (t) clearTimeout(t);
+  quizTimer = penaltyTimer = tugTimer = raceTimer = debateTimer = yamaTimer = yamaRevealTimer = squidLightTimer = squidTimer = chairsMusicTimer = chairsSitTimer = chairsTimer = slapTimer = danceDropTimer = danceSpotTimer = danceTimer = marbleTickTimer = marbleTimer = evoTimer = stickHitTimer = stickTimer = battleHitTimer = battleTimer = horseTimer = horseCountdownTimer = towerTimer = footballTimer = footballGoalTimer = snakeTickTimer = snakeTimer = mathQTimer = mathTimer = stairsTimer = tightropeWindTimer = tightropeProgTimer = tightropeTimer = blobTickTimer = blobTimer = pimpleTimer = tankTickTimer = tankTimer = bossTimer = bossCelebrateTimer = flightFinalCallTimer = flightNextTimer = null;
+  if (flightTickTimer) { clearInterval(flightTickTimer); flightTickTimer = null; }
 }
 
 function startRound() {
@@ -1555,6 +1614,21 @@ function startRound() {
     state.round.phase = 'popping';
     state.round.endsAt = now + PIMPLE_ROUND_MS;
     pimpleTimer = setTimeout(() => endPimpleRound('time'), PIMPLE_ROUND_MS);
+  } else if (state.game === 'flight') {
+    state.flight.destIndex = 0;
+    const d0 = FLIGHT_DESTINATIONS[0];
+    state.flight.dest = d0.name;
+    state.flight.destMy = d0.nameMy;
+    state.flight.flightNo = 'SL 921';
+    state.flight.gate = 'A6';
+    state.flight.boarded = [];
+    state.flight.queue = [];
+    state.flight.lastBoard = null;
+    state.flight.phase = 'boarding';
+    state.round.phase = 'boarding';
+    state.round.endsAt = null;
+    clearInterval(flightTickTimer);
+    flightTickTimer = setInterval(flightTick, FLIGHT_BOARD_MS);
   }
   broadcastState();
 }
@@ -1670,6 +1744,13 @@ function stopRound() {
   if (state.game === 'pimple') {
     state.pimple.phase = 'idle';
     state.pimple.roundEndsAt = null;
+  }
+  if (state.game === 'flight') {
+    clearInterval(flightTickTimer); flightTickTimer = null;
+    clearTimeout(flightFinalCallTimer); flightFinalCallTimer = null;
+    clearTimeout(flightNextTimer); flightNextTimer = null;
+    state.flight.phase = 'idle';
+    state.flight.roundEndsAt = null;
   }
   if (state.game === 'race') state.race.phase = 'idle';
   if (state.game === 'debate') state.debate.phase = 'idle';
@@ -1906,7 +1987,22 @@ function resetScores() {
   state.pimple.winner = null;
   state.pimple.roundEndsAt = null;
   pimpleLastPop.clear();
-  state.gamelist.votes = { slap: 0, stick: 0, tugofwar: 0, battle: 0, debate: 0, tower: 0, football: 0, race: 0, marble: 0, penalty: 0, horse: 0, stairs: 0, chairs: 0, squid: 0, yama: 0, snake: 0, tightrope: 0, tank: 0, boss: 0, quiz: 0, uno: 0, math: 0, dance: 0, evo: 0, blob: 0, pimple: 0 };
+  clearInterval(flightTickTimer); flightTickTimer = null;
+  clearTimeout(flightFinalCallTimer); flightFinalCallTimer = null;
+  clearTimeout(flightNextTimer); flightNextTimer = null;
+  state.flight.destIndex = 0;
+  state.flight.dest = FLIGHT_DESTINATIONS[0].name;
+  state.flight.destMy = FLIGHT_DESTINATIONS[0].nameMy;
+  state.flight.flightNo = 'SL 921';
+  state.flight.gate = 'A6';
+  state.flight.boarded = [];
+  state.flight.queue = [];
+  state.flight.passports = {};
+  state.flight.lastBoard = null;
+  state.flight.phase = 'idle';
+  state.flight.flightsDone = 0;
+  state.flight.roundEndsAt = null;
+  state.gamelist.votes = { slap: 0, stick: 0, tugofwar: 0, battle: 0, debate: 0, tower: 0, football: 0, race: 0, marble: 0, penalty: 0, horse: 0, stairs: 0, chairs: 0, squid: 0, yama: 0, snake: 0, tightrope: 0, tank: 0, boss: 0, quiz: 0, uno: 0, math: 0, dance: 0, evo: 0, blob: 0, pimple: 0, flight: 0 };
   state.festival.coins = {};
   state.festival.bought = [];
   state.temple.merit = {};
@@ -3552,6 +3648,111 @@ function endPimpleRound(reason) {
   broadcastState();
 }
 
+// --------------------------------------------------------------- flight (v27) --
+const FLIGHT_ZONE_RANK = { economy: 0, business: 1, lounge: 2 };
+function flightSeat(zone, boardedInZone) {
+  if (zone === 'lounge') return 'LOUNGE';
+  const base = zone === 'business' ? 1 : 11;
+  const taken = new Set((boardedInZone || []).map((b) => b.seat));
+  for (let n = 0; n < FLIGHT_CAPACITY; n++) {
+    const code = `${base + Math.floor(n / 6)}${'ABCDEF'[n % 6]}`;
+    if (!taken.has(code)) return code;
+  }
+  return `${base}A`;
+}
+function flightStamp(uid, player) {
+  const p = state.flight.passports[uid] || { nickname: player.nickname, stamps: [] };
+  if (!p.stamps.includes(state.flight.dest)) p.stamps.push(state.flight.dest);
+  p.nickname = player.nickname;
+  state.flight.passports[uid] = p;
+  return p.stamps.length;
+}
+function flightBoard(uid, player, zone) {
+  if (state.game !== 'flight' || state.scene !== 'game' || state.flight.phase !== 'boarding') return false;
+  if (state.flight.boarded.some((b) => b.uid === uid)) return false;
+  if (state.flight.boarded.length >= FLIGHT_CAPACITY) return false;
+  const z = zone || 'economy';
+  const inZone = state.flight.boarded.filter((b) => b.zone === z);
+  const seat = flightSeat(z, inZone);
+  const rec = { uid, nickname: player.nickname, avatar: player.avatar || null, color: player.color || '#64748b', seat, zone: z, ts: Date.now() };
+  state.flight.boarded.push(rec);
+  state.flight.queue = state.flight.queue.filter((q) => q.uid !== uid);
+  const stamps = flightStamp(uid, player);
+  state.flight.lastBoard = { ...rec, dest: state.flight.dest, destMy: state.flight.destMy, flightNo: state.flight.flightNo, gate: state.flight.gate, stamps };
+  broadcastFx({ type: 'flightBoard', game: 'flight', uid, nickname: player.nickname, seat, zone: z, dest: state.flight.dest, stamps });
+  broadcastState();
+  if (state.flight.boarded.length >= FLIGHT_CAPACITY) flightFinalCall();
+  return true;
+}
+function flightJoin(uid, player) {
+  if (state.game !== 'flight' || state.scene !== 'game') return false;
+  if (state.flight.phase !== 'boarding' && state.flight.phase !== 'finalcall' && state.flight.phase !== 'departed') return false;
+  if (state.flight.boarded.some((b) => b.uid === uid)) return false;
+  if (state.flight.queue.some((q) => q.uid === uid)) return false;
+  if (state.flight.phase === 'boarding' && !state.flight.queue.length && state.flight.boarded.length < FLIGHT_CAPACITY) return flightBoard(uid, player, 'economy');
+  state.flight.queue.push({ uid, nickname: player.nickname, avatar: player.avatar || null, color: player.color || '#64748b', ts: Date.now() });
+  broadcastState();
+  return true;
+}
+function flightGift(uid, player, diamondCount) {
+  if (state.game !== 'flight' || state.scene !== 'game' || state.flight.phase !== 'boarding') return false;
+  const zone = diamondCount >= FLIGHT_GIFT_LOUNGE ? 'lounge' : diamondCount >= FLIGHT_GIFT_BUSINESS ? 'business' : 'economy';
+  const seated = state.flight.boarded.find((b) => b.uid === uid);
+  if (seated) {
+    if (FLIGHT_ZONE_RANK[zone] <= FLIGHT_ZONE_RANK[seated.zone]) return false;
+    const inZone = state.flight.boarded.filter((b) => b.zone === zone);
+    seated.zone = zone;
+    seated.seat = flightSeat(zone, inZone);
+    state.flight.lastBoard = { ...seated, ts: Date.now(), dest: state.flight.dest, destMy: state.flight.destMy, flightNo: state.flight.flightNo, gate: state.flight.gate, stamps: (state.flight.passports[uid]?.stamps.length || 0) };
+    broadcastFx({ type: 'flightUpgrade', game: 'flight', uid, nickname: player.nickname, seat: seated.seat, zone });
+    broadcastState();
+    return true;
+  }
+  return flightBoard(uid, player, zone);
+}
+function flightTick() {
+  if (state.game !== 'flight' || state.scene !== 'game' || state.flight.phase !== 'boarding') return;
+  const next = state.flight.queue[0];
+  if (!next) return;
+  const player = players.get(next.uid) || { nickname: next.nickname, avatar: next.avatar, color: next.color };
+  flightBoard(next.uid, player, 'economy');
+}
+function flightFinalCall() {
+  if (state.game !== 'flight' || state.flight.phase !== 'boarding') return;
+  state.flight.phase = 'finalcall';
+  broadcastFx({ type: 'flightFinalCall', game: 'flight', flightNo: state.flight.flightNo, dest: state.flight.dest, gate: state.flight.gate });
+  broadcastState();
+  clearTimeout(flightFinalCallTimer);
+  flightFinalCallTimer = setTimeout(flightDepart, FLIGHT_FINAL_CALL_MS);
+}
+function flightDepart() {
+  if (state.game !== 'flight' || state.flight.phase !== 'finalcall') return;
+  clearTimeout(flightFinalCallTimer); flightFinalCallTimer = null;
+  state.flight.phase = 'departed';
+  state.flight.flightsDone += 1;
+  broadcastFx({ type: 'flightDepart', game: 'flight', flightNo: state.flight.flightNo, dest: state.flight.dest, gate: state.flight.gate });
+  broadcastState();
+  clearTimeout(flightNextTimer);
+  flightNextTimer = setTimeout(() => {
+    if (state.game !== 'flight' || state.scene !== 'game') return;
+    startFlightCycle();
+  }, FLIGHT_NEXT_MS);
+}
+function startFlightCycle() {
+  state.flight.destIndex = (state.flight.destIndex + 1) % FLIGHT_DESTINATIONS.length;
+  const d = FLIGHT_DESTINATIONS[state.flight.destIndex];
+  state.flight.dest = d.name;
+  state.flight.destMy = d.nameMy;
+  state.flight.flightNo = `SL ${100 + Math.floor(Math.random() * 900)}`;
+  state.flight.gate = `A${1 + Math.floor(Math.random() * 6)}`;
+  state.flight.boarded = [];
+  state.flight.lastBoard = null;
+  state.flight.phase = 'boarding';
+  state.round.phase = 'boarding';
+  broadcastFx({ type: 'flightNew', game: 'flight', flightNo: state.flight.flightNo, dest: state.flight.dest, destMy: state.flight.destMy, gate: state.flight.gate });
+  broadcastState();
+}
+
 function gamelistVote(uid, player, n) {
   // Interactive Game List: comment 1-26 votes for the next game (menu order).
   if (state.scene !== 'gamelist') return false;
@@ -4107,16 +4308,17 @@ function handleChat(uid, nickname, avatar, rawText) {
   const inBlob = state.scene === 'game' && state.game === 'blob';
   const inPimple = state.scene === 'game' && state.game === 'pimple';
   const inTank = state.scene === 'game' && state.game === 'tank';
+  const inFlight = state.scene === 'game' && state.game === 'flight';
   const inGameList = state.scene === 'gamelist';
   const inFestival = state.scene === 'festival';
   const inTemple = state.scene === 'hall';
   const inPrinter = state.scene === 'printer';
-  if (!state.round.active && !inHype && !inYama && !inSquid && !inChairs && !inSlap && !inDance && !inMarble && !inEvo && !inStick && !inBattle && !inHorse && !inTower && !inFootball && !inSnake && !inMath && !inStairs && !inTightrope && !inBlob && !inPimple && !inTank && !inGameList && !inFestival && !inTemple && !inPrinter) { broadcastState(); return; }
+  if (!state.round.active && !inHype && !inYama && !inSquid && !inChairs && !inSlap && !inDance && !inMarble && !inEvo && !inStick && !inBattle && !inHorse && !inTower && !inFootball && !inSnake && !inMath && !inStairs && !inTightrope && !inBlob && !inPimple && !inTank && !inFlight && !inGameList && !inFestival && !inTemple && !inPrinter) { broadcastState(); return; }
 
   if (state.scene === 'gamelist') {
-    // Menu votes: comment 1-26 (Burmese digits too) for the next game.
+    // Menu votes: comment 1-27 (Burmese digits too) for the next game.
     const t = text.replace(/\s+/g, '');
-    const numMap = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19, 20: 20, 21: 21, 22: 22, 23: 23, 24: 24, 25: 25, 26: 26, '၁': 1, '၂': 2, '၃': 3, '၄': 4, '၅': 5, '၆': 6, '၇': 7, '၈': 8, '၉': 9, '၁၀': 10, '၁၁': 11, '၁၂': 12, '၁၃': 13, '၁၄': 14, '၁၅': 15, '၁၆': 16, '၁၇': 17, '၁၈': 18, '၁၉': 19, '၂၀': 20, '၂၁': 21, '၂၂': 22, '၂၃': 23, '၂၄': 24, '၂၅': 25, '၂၆': 26 };
+    const numMap = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19, 20: 20, 21: 21, 22: 22, 23: 23, 24: 24, 25: 25, 26: 26, 27: 27, '၁': 1, '၂': 2, '၃': 3, '၄': 4, '၅': 5, '၆': 6, '၇': 7, '၈': 8, '၉': 9, '၁၀': 10, '၁၁': 11, '၁၂': 12, '၁၃': 13, '၁၄': 14, '၁၅': 15, '၁၆': 16, '၁၇': 17, '၁၈': 18, '၁၉': 19, '၂၀': 20, '၂၁': 21, '၂၂': 22, '၂၃': 23, '၂၄': 24, '၂၅': 25, '၂၆': 26, '၂၇': 27 };
     const n = numMap[t];
     if (n) gamelistVote(uid, player, n);
     broadcastState();
@@ -4335,6 +4537,10 @@ function handleChat(uid, nickname, avatar, rawText) {
     // "pop" pops one pimple (1s throttle); gifts grow new ones.
     const t = text.toLowerCase().replace(/\s+/g, '');
     if (t === 'pop' || t === 'ဖောက်') pimplePop(uid, player);
+    return;
+  } else if (state.game === 'flight') {
+    const t = text.toLowerCase().replace(/\s+/g, '');
+    if (t === 'me' || t === 'စီး' || t === 'join' || t === 'ဝင်') flightJoin(uid, player);
     return;
   } else if (state.game === 'quiz') {
     if (state.quiz.phase !== 'answering') { broadcastState(); return; }
@@ -4588,6 +4794,9 @@ function handleGift(uid, nickname, avatar, gift) {
   if (state.scene === 'game' && state.game === 'pimple' && delta > 0) {
     // Gift = new pimples on the skin (one per counted coin).
     pimpleGrow(uid, player, delta);
+  }
+  if (state.scene === 'game' && state.game === 'flight' && delta > 0) {
+    flightGift(uid, player, gift.diamondCount || 0);
   }
   if (state.scene === 'hall' && delta > 0) templeGift(uid, player, delta, gift);
   if (state.scene === 'printer' && delta > 0) printerPrint(uid, player, `🎁 ${giftName}`, true, true);
@@ -4985,6 +5194,16 @@ function simTick() {
       else handleGift(bot.uid, bot.nickname, null, { giftId: 5655, repeatCount: 1, giftName: 'Rose 🌹', diamondCount: 1 });
     } else {
       if (r < 0.6) handleChat(bot.uid, bot.nickname, null, ['မင်္ဂလာပါ 👋', 'ဝက်ခြံဖောက်ပွဲ စတော့မလား?'][Math.floor(Math.random() * 2)]);
+      else handleLike(bot.uid, bot.nickname, null, 1 + Math.floor(Math.random() * 3));
+    }
+  } else if (state.game === 'flight') {
+    if (state.round.active && state.flight.phase === 'boarding') {
+      if (r < 0.55) handleChat(bot.uid, bot.nickname, null, 'me');
+      else if (r < 0.75) handleChat(bot.uid, bot.nickname, null, ['မင်္ဂလာပါ 👋', 'လေယာဉ်စီးမယ်! ✈️', 'ဘာလီ သွားမယ်'][Math.floor(Math.random() * 3)]);
+      else if (r < 0.9) handleLike(bot.uid, bot.nickname, null, 1 + Math.floor(Math.random() * 3));
+      else handleGift(bot.uid, bot.nickname, null, { giftId: 5655, repeatCount: 1, giftName: 'Rose 🌹', diamondCount: r > 0.97 ? 200 : r > 0.94 ? 50 : 1 });
+    } else {
+      if (r < 0.6) handleChat(bot.uid, bot.nickname, null, ['မင်္ဂလာပါ 👋', 'လေယာဉ် ထွက်တော့မလား?'][Math.floor(Math.random() * 2)]);
       else handleLike(bot.uid, bot.nickname, null, 1 + Math.floor(Math.random() * 3));
     }
   } else if (state.scene === 'hall') {

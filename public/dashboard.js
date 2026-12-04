@@ -44,6 +44,7 @@ $('urlBlob').textContent = `${base}/overlay?game=blob`;
 $('urlPimple').textContent = `${base}/overlay?game=pimple`;
 $('urlTank').textContent = `${base}/overlay?game=tank`;
 $('urlBoss').textContent = `${base}/overlay?game=boss`;
+$('urlFlight').textContent = `${base}/overlay?game=flight`;
 $('urlGamelist').textContent = `${base}/overlay?game=gamelist`;
 
 function copyText(t, msgEl) {
@@ -539,7 +540,15 @@ socket.on('state', (s) => {
     $('bossMvp').textContent = bs.mvp ? ((bs.top5 || []).find((e) => e.uid === bs.mvp)?.nickname || bs.mvp) : '—';
     $('bossPhase').textContent = bs.phase === 'fighting' ? '⚔️ တိုက်ပွဲ ဖြစ်နေတယ်' : bs.phase === 'celebrating' ? '💥 ဘီလူး ကျသွားပြီ!' : bs.phase === 'finished' ? '🏁 ပြီးပြီ' : 'စောင့်နေတယ်';
   }
-  const sceneNames = { hall: 'တရားပွဲ', bar: 'ဘား', club: 'ကလပ် + DJ', protest: 'ဆန္ဒပြ', festival: 'ဘုရားပွဲဈေး', printer: 'ပရင်တာ', gamelist: 'Game List', game: ({ tugofwar: 'ကြိုးဆွဲ', quiz: 'ဉာဏ်စမ်း', penalty: 'ပင်နယ်တီ', race: 'ပြိုင်ပွဲ', debate: 'စကားစစ်ထိုး', yama: 'ယမမင်း စီရင်ခန်း', uno: 'UNO', squid: 'Squid Game', chairs: 'ထိုင်ခုံလုပွဲ', slap: 'ပါးရိုက်ကွင်း', dance: 'ကခုန်ပွဲ', marble: 'မာဘယ်ပြိုင်ပွဲ', evo: 'မွန်းစတား', stick: 'တုတ်ဒိုင်း', battle: 'တိုက်ပွဲကွင်း', horse: 'မြင်းပြိုင်ပွဲ', tower: 'မျှော်စင်တိုက်ပွဲ', football: 'ဘောလုံးတွန်းပွဲ', snake: 'မြွေ', math: 'သင်္ချာပြိုင်ပွဲ', stairs: 'လှေကားတက် ၁၀၀၀', tightrope: 'ကြိုးတန်းလမ်းလျှောက်', tank: 'တင့်ကားတိုက်ပွဲ', boss: 'ဘီလူးတိုက်ပွဲ', blob: 'ဘလော့ဗ်တိုက်ပွဲ', pimple: 'ဝက်ခြံဖောက်ပွဲ' })[s.game] };
+  if (s.flight) {
+    const fl = s.flight;
+    $('flightDest').textContent = `${fl.destMy || 'ဘာလီ'} (${fl.flightNo || 'SL 921'} · Gate ${fl.gate || 'A6'})`;
+    $('flightBoarded').textContent = `${(fl.boarded || []).length} / 50`;
+    $('flightQueue').textContent = `${(fl.queue || []).length} ယောက်`;
+    $('flightFlights').textContent = `${fl.flightsDone ?? 0} စင်း`;
+    $('flightPhase').textContent = fl.phase === 'boarding' ? '🛫 တန်းစီ တက်နေတယ်' : fl.phase === 'finalcall' ? '📣 FINAL CALL' : fl.phase === 'departed' ? '✈️ ထွက်သွားပြီ' : 'စောင့်နေတယ်';
+  }
+  const sceneNames = { hall: 'တရားပွဲ', bar: 'ဘား', club: 'ကလပ် + DJ', protest: 'ဆန္ဒပြ', festival: 'ဘုရားပွဲဈေး', printer: 'ပရင်တာ', gamelist: 'Game List', game: ({ tugofwar: 'ကြိုးဆွဲ', quiz: 'ဉာဏ်စမ်း', penalty: 'ပင်နယ်တီ', race: 'ပြိုင်ပွဲ', debate: 'စကားစစ်ထိုး', yama: 'ယမမင်း စီရင်ခန်း', uno: 'UNO', squid: 'Squid Game', chairs: 'ထိုင်ခုံလုပွဲ', slap: 'ပါးရိုက်ကွင်း', dance: 'ကခုန်ပွဲ', marble: 'မာဘယ်ပြိုင်ပွဲ', evo: 'မွန်းစတား', stick: 'တုတ်ဒိုင်း', battle: 'တိုက်ပွဲကွင်း', horse: 'မြင်းပြိုင်ပွဲ', tower: 'မျှော်စင်တိုက်ပွဲ', football: 'ဘောလုံးတွန်းပွဲ', snake: 'မြွေ', math: 'သင်္ချာပြိုင်ပွဲ', stairs: 'လှေကားတက် ၁၀၀၀', tightrope: 'ကြိုးတန်းလမ်းလျှောက်', tank: 'တင့်ကားတိုက်ပွဲ', boss: 'ဘီလူးတိုက်ပွဲ', blob: 'ဘလော့ဗ်တိုက်ပွဲ', pimple: 'ဝက်ခြံဖောက်ပွဲ', flight: 'လေယာဉ်စီးခြင်း' })[s.game] };
   $('sceneInfo').textContent = s.scene === 'game' ? `ဂိမ်း — ${sceneNames.game}` : sceneNames[s.scene];
   // Ratio buttons + Studio target line + dynamic Preview aspect ratio follow the server state.
   document.querySelectorAll('button.ratio').forEach((b) => b.classList.toggle('active', b.dataset.ratio === (s.ratio || '9:16')));
@@ -574,7 +583,15 @@ socket.on('state', (s) => {
     if (s.announcer.voice) {
       const modeLabel = { synthesis: 'Edge built-in အသံ', 'edge-api': 'Server TTS + Clips', clips: 'ကြိုတင် အသံဖိုင် + Server TTS', none: 'အသံ မရပါ' }[s.announcer.voice.mode] || s.announcer.voice.mode;
       vm.textContent = '🎙️ ' + modeLabel + (s.announcer.voice.voice ? ' — ' + s.announcer.voice.voice : '');
-    } else {
+    } else if (s.game === 'flight') {
+    const fl = s.flight || {};
+    const b = fl.boarded || [];
+    html = `<div class="kv"><span>ခရီးစဉ်</span><b>${escapeHtml(fl.destMy || 'ဘာလီ')} (${escapeHtml(fl.flightNo || 'SL 921')} · Gate ${escapeHtml(fl.gate || 'A6')})</b></div>
+      <div class="kv"><span>တက်ပြီးသား / တန်းစီ</span><b>${b.length}/50 • ${(fl.queue || []).length} ယောက်</b></div>` +
+      (b.length ? '<table><tr><th>#</th><th>ခရီးသည်</th><th>Seat</th><th>Zone</th></tr>' +
+        b.slice(-10).reverse().map((p, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname)}</td><td>${escapeHtml(p.seat)}</td><td>${escapeHtml(p.zone)}</td></tr>`).join('') + '</table>'
+        : '<p class="mut">ခရီးသည် မရှိသေးပါ — "me" လို့ chat ရေးပါ</p>');
+  } else {
       vm.textContent = 'အသံလမ်း စစ်နေပါတယ်… (overlay ဖွင့်ထားမှ ပေါ်ပါမယ်)';
     }
   }
@@ -587,7 +604,7 @@ socket.on('state', (s) => {
     stick: '/assets/stick-bg.jpg', battle: '/assets/battle-bg.jpg', horse: '/assets/horse-bg.jpg', tower: '/assets/tower-bg.jpg',
     football: '/assets/football-bg.jpg', penalty: '/assets/football-bg.jpg', snake: '/assets/snake-bg.jpg', math: '/assets/math-bg.jpg',
     stairs: '/assets/stairs-bg.jpg', tightrope: '/assets/tightrope-bg.jpg', blob: '/assets/blob-bg.jpg', pimple: '/assets/pimple-bg.jpg',
-    tank: '/assets/tank-bg.jpg', boss: '/assets/boss-biloo.jpg',
+    tank: '/assets/tank-bg.jpg', boss: '/assets/boss-biloo.jpg', flight: '/assets/flight-bg.jpg',
   };
   if ($('heroTitle')) $('heroTitle').textContent = s.scene === 'game' ? (sceneNames.game || s.game) : (sceneNames[s.scene] || s.scene);
   if ($('heroThumb')) $('heroThumb').src = heroImgs[activeKey] || '/assets/temple-bg.jpg';
@@ -615,6 +632,14 @@ socket.on('state', (s) => {
         : '<p class="mut">ကစားသမား မဝင်ရသေးပါ — invite link ဝေမျှပါ</p>');
     const cb = $('btnCopyUno');
     if (cb) cb.onclick = () => copyText(link, $('unoMsg'));
+  } else if (s.game === 'flight') {
+    const fl = s.flight || {};
+    const b = fl.boarded || [];
+    html = `<div class="kv"><span>ခရီးစဉ်</span><b>${escapeHtml(fl.destMy || 'ဘာလီ')} (${escapeHtml(fl.flightNo || 'SL 921')} · Gate ${escapeHtml(fl.gate || 'A6')})</b></div>
+      <div class="kv"><span>တက်ပြီးသား / တန်းစီ</span><b>${b.length}/50 • ${(fl.queue || []).length} ယောက်</b></div>` +
+      (b.length ? '<table><tr><th>#</th><th>ခရီးသည်</th><th>Seat</th><th>Zone</th></tr>' +
+        b.slice(-10).reverse().map((p, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname)}</td><td>${escapeHtml(p.seat)}</td><td>${escapeHtml(p.zone)}</td></tr>`).join('') + '</table>'
+        : '<p class="mut">ခရီးသည် မရှိသေးပါ — "me" လို့ chat ရေးပါ</p>');
   } else {
     $('unoRoomBox').innerHTML = '<p class="mut">အခန်း မဖွင့်ရသေးပါ</p>';
   }
@@ -685,7 +710,15 @@ socket.on('state', (s) => {
         <div class="kv"><span>Gift ပို့ရင်</span><b>ရွှေစာရွက် 👑</b></div>` +
         ((pr.papers || []).length ? '<table><tr><th>နောက်ဆုံး ထုတ်သူ</th><th>စာသား</th><th></th></tr>' +
           pr.papers.slice(0, 8).map((p) => `<tr><td>${escapeHtml(p.nickname)}</td><td>${escapeHtml(p.text)}</td><td>${p.gold ? '👑' : ''}</td></tr>`).join('') + '</table>' : '<p class="mut">စာရွက် မရှိသေးပါ — "print မင်္ဂလာပါ!" လို့ စမ်းကြည့်ပါ</p>');
-    } else {
+    } else if (s.game === 'flight') {
+    const fl = s.flight || {};
+    const b = fl.boarded || [];
+    html = `<div class="kv"><span>ခရီးစဉ်</span><b>${escapeHtml(fl.destMy || 'ဘာလီ')} (${escapeHtml(fl.flightNo || 'SL 921')} · Gate ${escapeHtml(fl.gate || 'A6')})</b></div>
+      <div class="kv"><span>တက်ပြီးသား / တန်းစီ</span><b>${b.length}/50 • ${(fl.queue || []).length} ယောက်</b></div>` +
+      (b.length ? '<table><tr><th>#</th><th>ခရီးသည်</th><th>Seat</th><th>Zone</th></tr>' +
+        b.slice(-10).reverse().map((p, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname)}</td><td>${escapeHtml(p.seat)}</td><td>${escapeHtml(p.zone)}</td></tr>`).join('') + '</table>'
+        : '<p class="mut">ခရီးသည် မရှိသေးပါ — "me" လို့ chat ရေးပါ</p>');
+  } else {
     const names = { hall: 'တရားပွဲ', bar: 'ဘား', club: 'ကလပ် + DJ', protest: 'ဆန္ဒပြ' };
     const recent = [...s.audience.list].slice(-5).reverse();
     html = `<div class="kv"><span>Scene</span><b>${names[s.scene]}</b></div>
@@ -947,6 +980,14 @@ socket.on('state', (s) => {
       (ranked.length ? '<table><tr><th>#</th><th>ဖောက်သူ</th><th>ဖောက်ပြီးသား</th></tr>' +
         ranked.slice(0, 12).map(([uid, x], i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.nickname)}</td><td>${x.pops}</td></tr>`).join('') + '</table>'
         : '<p class="mut">ဖောက်သူ မရှိသေးပါ — Gift ပို့ပြီး "pop" လို့ chat ရေးပါ</p>');
+  } else if (s.game === 'flight') {
+    const fl = s.flight || {};
+    const b = fl.boarded || [];
+    html = `<div class="kv"><span>ခရီးစဉ်</span><b>${escapeHtml(fl.destMy || 'ဘာလီ')} (${escapeHtml(fl.flightNo || 'SL 921')} · Gate ${escapeHtml(fl.gate || 'A6')})</b></div>
+      <div class="kv"><span>တက်ပြီးသား / တန်းစီ</span><b>${b.length}/50 • ${(fl.queue || []).length} ယောက်</b></div>` +
+      (b.length ? '<table><tr><th>#</th><th>ခရီးသည်</th><th>Seat</th><th>Zone</th></tr>' +
+        b.slice(-10).reverse().map((p, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname)}</td><td>${escapeHtml(p.seat)}</td><td>${escapeHtml(p.zone)}</td></tr>`).join('') + '</table>'
+        : '<p class="mut">ခရီးသည် မရှိသေးပါ — "me" လို့ chat ရေးပါ</p>');
   } else {
     html = `<div class="kv"><span>ဒီအချီ ကန်ပြီးသူ</span><b>${Object.keys(s.penalty.shooters || {}).length} ယောက်</b></div>` +
       (s.penalty.scores?.length ? '<table><tr><th>#</th><th>နာမည်</th><th>ဂိုး</th></tr>' +

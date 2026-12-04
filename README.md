@@ -162,7 +162,7 @@ https://your-random-name.trycloudflare.com
 | **🥊 1v1 / Solo** | 🦑 Squid Game (Red Light + Glass Bridge), 👋 Slap Arena, 🥊 Stick Fighters, 🪑 Musical Chairs, 🔴 Marble Race, 👾 Evo Monster, 🛡️ Tank Battle, 🫧 Blob Brawl, ⚽ Penalty | `join`, `1`/`2`, `sit`, `hit`, `L`/`R`, Like, Gift |
 | **🤝 Co-op / Boss** | 😈 Boss Battle (Biloo), 🐍 Snake, 🪜 Stair Climb 1000, 🪢 Tightrope | `တိုက်`/`attack`, `apple`/`bomb`, `up`/`down`, `left`/`right` |
 | **🧠 Quiz & Brain** | 🧠 Quiz (General + Dhamma + Custom Qs), 🧮 Math Race | Comment `A` / `B` / `C` / `D` |
-| **✨ Party & Fun** | 🏇 3D Horse Racing, 🏁 Race (Run/Swim), 🕺 Dance Floor, ⚖️ Yama Judgement, 🫧 Pimple Popper, 🃏 UNO (Phone Join) | `1`–`5`, `heaven`/`hell`/`bribe`, `pop`, Phone `/uno/join` |
+| **✨ Party & Fun** | ✈️ Flight Boarding (`လေယာဉ်စီးခြင်း`), 🏇 3D Horse Racing, 🏁 Race (Run/Swim), 🕺 Dance Floor, ⚖️ Yama Judgement, 🫧 Pimple Popper, 🃏 UNO (Phone Join) | `me`/`စီး`, `1`–`5`, `heaven`/`hell`/`bribe`, `pop`, Phone `/uno/join` |
 | **🏠 Hangout Scenes** | 🙏 Temple Dhamma (`တရားပွဲ`), ✊ Peace Protest (`ဆန္ဒပြ`), 🛕 Festival Market (`ဘုရားပွဲဈေး`), 🖨️ Virtual Printer, 🍹 Bar, 🎧 Club + DJ, 🎮 Game List | Join, Like, Follow, Share, `ဆုတောင်း`, `ဗေဒင်`, `print` |
 
 ---

@@ -28,7 +28,7 @@ const GAMELIST_CATEGORIES = [
   { key: 'coop', icon: '🤝', name: 'အတူတိုက်', short: 'အတူ', color: '#f97316' },
 ];
 const params = new URLSearchParams(location.search);
-const PINNED = ['hall', 'bar', 'club', 'protest', 'festival', 'printer', 'gamelist', 'tugofwar', 'quiz', 'penalty', 'race', 'debate', 'yama', 'squid', 'chairs', 'slap', 'dance', 'marble', 'evo', 'stick', 'battle', 'uno', 'horse', 'tower', 'football', 'snake', 'math', 'stairs', 'tightrope', 'tank', 'boss', 'blob', 'pimple'].includes(params.get('game')) ? params.get('game') : null;
+const PINNED = ['hall', 'bar', 'club', 'protest', 'festival', 'printer', 'gamelist', 'tugofwar', 'quiz', 'penalty', 'race', 'debate', 'yama', 'squid', 'chairs', 'slap', 'dance', 'marble', 'evo', 'stick', 'battle', 'uno', 'horse', 'tower', 'football', 'snake', 'math', 'stairs', 'tightrope', 'tank', 'boss', 'blob', 'pimple', 'flight'].includes(params.get('game')) ? params.get('game') : null;
 const IS_PREVIEW = params.get('preview') === '1'; // v26 dashboard Studio Preview — the iframe must stay silent (no announcer, no music)
 
 function fit() {
@@ -244,6 +244,24 @@ socket.on('fx', (fx) => {
   }
   if (fx.type === 'bossSpawn') {
     pushFlash(`⚔️ ဘီလူးမင်း Lv.${fx.level} ထွက်လာပြီ!`, '#f87171');
+  }
+  if (fx.type === 'flightBoard') {
+    burst(540, 960, 20, '#38bdf8');
+    pushFlash(`✈️ ${fx.nickname || 'တစ်ယောက်'} · Seat ${fx.seat || '—'} (${fx.zone === 'lounge' ? 'LOUNGE' : fx.zone === 'business' ? 'Business' : 'Economy'})`, '#fde68a');
+  }
+  if (fx.type === 'flightUpgrade') {
+    confetti(540, 900, 35);
+    pushFlash(`👑 ${fx.nickname || 'တစ်ယောက်'} → ${fx.zone === 'lounge' ? 'LOUNGE' : 'Business'} (${fx.seat || '—'})!`, '#facc15');
+  }
+  if (fx.type === 'flightFinalCall') {
+    pushFlash(`📣 FINAL CALL — ${fx.flightNo} ${fx.dest} · Gate ${fx.gate}`, '#f87171');
+  }
+  if (fx.type === 'flightDepart') {
+    confetti(540, 600, 60);
+    pushFlash(`✈️ ${fx.flightNo} ${fx.dest} သို့ ထွက်သွားပါပြီ!`, '#34d399');
+  }
+  if (fx.type === 'flightNew') {
+    pushFlash(`✈️ နောက် ခရီးစဉ် — ${fx.destMy} သို့ ${fx.flightNo}`, '#38bdf8');
   }
   if (fx.type === 'tankPower') {
     const tp = (state?.tank?.tanks || []).find((t) => t.uid === fx.uid);
@@ -625,7 +643,7 @@ function drawPerson(x, y, person, opts = {}) {
 // ------------------------------------------------------------------- header
 function drawHeader() {
   const scene = currentScene();
-  const names = { hall: 'တရားပွဲ', bar: 'ဘား', club: 'ကလပ် + DJ', protest: 'ဆန္ဒပြ', festival: 'ဘုရားပွဲဈေး', gamelist: 'Game List', tugofwar: 'ကြိုးဆွဲ', quiz: 'ဉာဏ်စမ်း', penalty: 'ပင်နယ်တီ', uno: 'UNO', debate: 'စကားစစ်ထိုး', yama: 'ယမမင်း စီရင်ခန်း', squid: 'Squid Game', chairs: 'ထိုင်ခုံလုပွဲ', slap: 'ပါးရိုက်ကွင်း', dance: 'ကခုန်ပွဲ', marble: 'မာဘယ်ပြိုင်ပွဲ', evo: 'မွန်းစတား', stick: 'တုတ်ဒိုင်း', battle: 'တိုက်ပွဲကွင်း', horse: 'မြင်းပြိုင်ပွဲ', tower: 'မျှော်စင်တိုက်ပွဲ', football: 'ဘောလုံးတွန်းပွဲ', snake: 'မြွေ', math: 'သင်္ချာပြိုင်ပွဲ', stairs: 'လှေကားတက် ၁၀၀၀', tightrope: 'ကြိုးတန်းလမ်းလျှောက်', tank: 'တင့်ကားတိုက်ပွဲ', blob: 'ဘလော့ဗ်တိုက်ပွဲ', pimple: 'ဝက်ခြံဖောက်ပွဲ', race: (state?.race?.type === 'swimming' ? 'ရေကူး' : 'အပြေး') + 'ပြိုင်ပွဲ' };
+  const names = { hall: 'တရားပွဲ', bar: 'ဘား', club: 'ကလပ် + DJ', protest: 'ဆန္ဒပြ', festival: 'ဘုရားပွဲဈေး', gamelist: 'Game List', tugofwar: 'ကြိုးဆွဲ', quiz: 'ဉာဏ်စမ်း', penalty: 'ပင်နယ်တီ', uno: 'UNO', debate: 'စကားစစ်ထိုး', yama: 'ယမမင်း စီရင်ခန်း', squid: 'Squid Game', chairs: 'ထိုင်ခုံလုပွဲ', slap: 'ပါးရိုက်ကွင်း', dance: 'ကခုန်ပွဲ', marble: 'မာဘယ်ပြိုင်ပွဲ', evo: 'မွန်းစတား', stick: 'တုတ်ဒိုင်း', battle: 'တိုက်ပွဲကွင်း', horse: 'မြင်းပြိုင်ပွဲ', tower: 'မျှော်စင်တိုက်ပွဲ', football: 'ဘောလုံးတွန်းပွဲ', snake: 'မြွေ', math: 'သင်္ချာပြိုင်ပွဲ', stairs: 'လှေကားတက် ၁၀၀၀', tightrope: 'ကြိုးတန်းလမ်းလျှောက်', tank: 'တင့်ကားတိုက်ပွဲ', blob: 'ဘလော့ဗ်တိုက်ပွဲ', pimple: 'ဝက်ခြံဖောက်ပွဲ', flight: 'လေယာဉ်စီးခြင်း', race: (state?.race?.type === 'swimming' ? 'ရေကူး' : 'အပြေး') + 'ပြိုင်ပွဲ' };
   ctx.fillStyle = 'rgba(2,6,23,0.72)'; rr(24, 24, W - 48, 118, 28); ctx.fill();
   ctx.fillStyle = '#ef4444'; rr(48, 52, 130, 62, 16); ctx.fill();
   ctx.beginPath(); ctx.arc(76, 83, 10, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -799,10 +817,15 @@ function drawHeader() {
     line = pm?.phase === 'finished' && pm?.winner ? `🏆 ${pm.pops?.[pm.winner]?.nickname || 'တစ်ယောက်'} ဝက်ခြံ ${top?.pops ?? 0} လုံး ဖောက်နိုင်သွားပါပြီ!`
       : pm?.phase === 'popping' ? `🫧 ဝက်ခြံ ${(pm?.pimples || []).length} လုံး • ဦးဆောင် — ${top?.nickname || '—'} (${top?.pops ?? 0} လုံး ဖောက်ပြီ)`
       : 'ဝက်ခြံဖောက်ပွဲ • Gift = ဝက်ခြံ ပေါက်၊ "pop" = ဖောက်';
+  } else if (scene === 'flight') {
+    const fl = state?.flight;
+    line = fl?.phase === 'finalcall' ? `📣 FINAL CALL — ${fl.flightNo || ''} ${fl.dest || ''} သို့ · Gate ${fl.gate || ''}`
+      : fl?.phase === 'departed' ? `✈️ လေယာဉ် ${fl.flightNo || ''} ထွက်သွားပါပြီ!`
+      : `✈️ ${fl?.destMy || 'ဘာလီ'} (${fl?.flightNo || 'SL 921'}) • ${(fl?.boarded || []).length}/50 ယောက် • "me" နဲ့ တန်းစီပါ`;
   } else if (scene === 'gamelist') {
     const v = state?.gamelist?.votes || {};
     const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0];
-    line = top && top[1] > 0 ? `ဘယ်ဂိမ်းဆော့မလဲ? 1–26 မဲ ပေးပါ • ဦးဆောင် — ${GAMELIST_MENU.find((g) => g.key === top[0])?.name || top[0]} (${top[1]} မဲ)` : 'ဘယ်ဂိမ်းဆော့မလဲ? 1–26 မဲ ပေးပါ';
+    line = top && top[1] > 0 ? `ဘယ်ဂိမ်းဆော့မလဲ? 1–27 မဲ ပေးပါ • ဦးဆောင် — ${GAMELIST_MENU.find((g) => g.key === top[0])?.name || top[0]} (${top[1]} မဲ)` : 'ဘယ်ဂိမ်းဆော့မလဲ? 1–27 မဲ ပေးပါ';
   }
   else if (scene === 'debate') {
     const db = state?.debate;
@@ -2646,6 +2669,107 @@ function drawPimple() {
 // pitch. Tanks drive + fire on their own; the leaderboard (top-left, like
 // Livecade's THIS ROUND board) ranks by kills; LOW HP DUEL shows when
 // exactly 2 tanks remain and both are at <= 30 HP.
+const FLIGHT_BG = '/assets/flight-bg.jpg';
+const FLIGHT_ATTENDANT = '/assets/flight-attendant.png';
+function drawFlight() {
+  const fl = state?.flight || {};
+  const bg = logoImg(FLIGHT_BG);
+  if (bg) ctx.drawImage(bg, 0, 0, W, H);
+  else { ctx.fillStyle = '#0f766e'; ctx.fillRect(0, 240, W, H - 240); }
+  const boarded = fl.boarded || [];
+  const queue = fl.queue || [];
+  const phase = fl.phase || 'boarding';
+  const dest = fl.dest || 'BALI';
+  const destMy = fl.destMy || 'ဘာလီ';
+  const flightNo = fl.flightNo || 'SL 921';
+  const gate = fl.gate || 'A6';
+  const frac = Math.min(1, boarded.length / 50);
+  const lb = fl.lastBoard;
+  const lbFresh = lb && Date.now() - (lb.ts || lb.at || 0) < 8000;
+  // Status pill (on the board art's dark board).
+  ctx.fillStyle = 'rgba(2,6,23,0.88)'; rr(24, 250, 1032, 64, 32); ctx.fill();
+  text(phase === 'finalcall' ? `📣 FINAL CALL — ${flightNo} ${dest} သို့ ထွက်တော့မယ်!` : phase === 'departed' ? `✈️ လေယာဉ် ${flightNo} ထွက်သွားပါပြီ!` : `✈️ လေယာဉ်စီးခြင်း — ${destMy} သို့ တန်းစီပါ!`, 540, 294, 32, '#fff');
+  // Departures board — drawn onto the art's blank dark board.
+  text('✈️ DEPARTURES', 540, 352, 24, '#fde68a');
+  text(`${dest} · ${destMy}`, 540, 398, 44, '#fff');
+  text(`${flightNo}  •  Gate ${gate}`, 540, 442, 28, '#fde68a');
+  // Progress bar with the little plane moving along it.
+  ctx.fillStyle = 'rgba(2,6,23,0.88)'; rr(24, 468, 1032, 56, 28); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; rr(48, 490, 740, 12, 6); ctx.fill();
+  ctx.fillStyle = '#facc15'; rr(48, 490, Math.max(12, 740 * frac), 12, 6); ctx.fill();
+  text('✈️', 48 + 740 * frac, 497, 30, '#fff');
+  text(`BOARDED ${boarded.length} / 50`, 1000, 497, 24, '#fff', 'right');
+  // Zone chips on the teal wall (CAFÉ = waiting in the queue).
+  const eco = boarded.filter((b) => b.zone === 'economy').length;
+  const bus = boarded.filter((b) => b.zone === 'business').length;
+  const lou = boarded.filter((b) => b.zone === 'lounge').length;
+  const zones = [['☕ CAFÉ', queue.length, '#f59e0b'], ['💺 ECONOMY', eco, '#38bdf8'], ['🛋️ BUSINESS', bus, '#a855f7'], ['👑 LOUNGE', lou, '#facc15']];
+  zones.forEach(([label, n, color], i) => {
+    const x = 24 + i * 258;
+    ctx.fillStyle = 'rgba(2,6,23,0.78)'; rr(x, 548, 246, 96, 18); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 3; rr(x, 548, 246, 96, 18); ctx.stroke();
+    text(label, x + 123, 584, 24, '#fff');
+    text(`${n} ယောက်`, x + 123, 620, 26, color);
+  });
+  // Attendant speech bubble — mascot head + welcome line.
+  const att = logoImg(FLIGHT_ATTENDANT);
+  if (att) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(600, 880, 52, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(att, 300, 250, 700, 700, 548, 828, 104, 104);
+    ctx.restore();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
+    ctx.beginPath(); ctx.arc(600, 880, 52, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff'; rr(668, 828, 388, 108, 20); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(668, 872); ctx.lineTo(640, 888); ctx.lineTo(668, 904); ctx.closePath(); ctx.fill();
+  fitText(lb ? `${trunc(lb.nickname || 'တစ်ယောက်', 10)} Welcome aboard! 💖` : 'Welcome aboard! ✈️', 862, 872, 26, '#0f172a', 360);
+  text(`Gate ${gate} · ${flightNo}`, 862, 908, 22, '#475569');
+  // Boarding pass popup — the latest boarding, 8s on screen.
+  if (lbFresh) {
+    ctx.fillStyle = '#fff'; rr(140, 800, 800, 320, 24); ctx.fill();
+    ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 4; rr(140, 800, 800, 320, 24); ctx.stroke();
+    text('✈️ BOARDING PASS', 540, 848, 30, '#0f172a');
+    drawAvatarHead(250, 950, 52, lb);
+    fitText(trunc(lb.nickname || 'တစ်ယောက်', 12), 330, 940, 32, '#0f172a', 300, 'left');
+    text(`Seat ${lb.seat || '—'} · ${lb.zone === 'lounge' ? 'LOUNGE' : lb.zone === 'business' ? 'Business' : 'Economy'}`, 330, 982, 26, '#475569', 'left');
+    text(`${lb.flightNo || flightNo}  •  ${lb.dest || dest}  •  Gate ${lb.gate || gate}`, 540, 1060, 26, '#0f172a');
+    ctx.save();
+    ctx.translate(820, 950); ctx.rotate(-0.18);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
+    ctx.strokeRect(-90, -28, 180, 56);
+    text('BOARDED', 0, 10, 30, '#dc2626');
+    ctx.restore();
+  }
+  if ((phase === 'finalcall' || phase === 'departed') && !lbFresh) {
+    const isFc = phase === 'finalcall';
+    ctx.fillStyle = isFc ? 'rgba(220,38,38,0.94)' : 'rgba(15,118,110,0.94)';
+    rr(60, 820, 960, 140, 24); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; rr(60, 820, 960, 140, 24); ctx.stroke();
+    text(isFc ? '📣 FINAL CALL!' : '✈️ လေယာဉ် ထွက်သွားပါပြီ!', 540, 872, 44, '#fff');
+    text(isFc ? `${flightNo} ${dest} သို့ · Gate ${gate}` : 'နောက် ခရီးစဉ် မကြာခင် စပါမယ်!', 540, 922, 28, '#fff');
+  }
+  // Queue — avatar heads walking the red carpet (two rows, up to 16).
+  text(`🛫 တန်းစီနေသူများ (${queue.length} ယောက်)`, 540, 1228, 28, '#fff');
+  if (!queue.length) text('"me" လို့ ရေးပြီး တန်းစီပါ!', 540, 1360, 30, '#fff');
+  else {
+    queue.slice(0, 16).forEach((q, i) => {
+      const row = i < 8 ? 0 : 1;
+      const col = i % 8;
+      const x = row === 0 ? 310 + col * 66 : 240 + col * 84;
+      const y = row === 0 ? 1300 : 1430;
+      drawAvatarHead(x, y, 30, q);
+    });
+  }
+  // Passport bar — the latest boarded viewer's stamps.
+  const pp = lb ? fl.passports?.[lb.uid] : null;
+  const stamps = pp?.stamps || [];
+  ctx.fillStyle = 'rgba(2,6,23,0.85)'; rr(24, 1560, 1032, 84, 20); ctx.fill();
+  text(stamps.length ? `🛂 PASSPORT ${stamps.length} / 17 — ${trunc(pp.nickname || lb.nickname || '', 10)} • ${stamps.slice(-5).join(' · ')}` : '🛂 PASSPORT 0 / 17 — "me" လို့ ရေးပြီး ပထမဆုံး တံဆိပ်ယူပါ!', 540, 1604, 28, '#fde68a');
+  ctx.fillStyle = 'rgba(2,6,23,0.85)'; rr(24, 1840, 1032, 64, 20); ctx.fill();
+  text('"me" = တန်းစီပါ • Gift = Business / LOUNGE အဆင့်မြှင့်', 540, 1882, 26, '#fff');
+}
+
 const TANK_BG = '/assets/tank-bg.jpg';
 function drawTank() {
   const tk = state?.tank || {};
@@ -2808,6 +2932,7 @@ const GAMELIST_MENU = [
   { key: 'blob', num: 24, icon: '🫧', name: 'ဘလော့ဗ်တိုက်ပွဲ', how: '"join" — ဝင်ပါ', cat: 'party' },
   { key: 'pimple', num: 25, icon: '🫧', name: 'ဝက်ခြံဖောက်ပွဲ', how: '"pop" — ဖောက်ပါ', cat: 'party' },
   { key: 'boss', num: 26, icon: '😈', name: 'ဘီလူးတိုက်ပွဲ', how: '"တိုက်" — ဖျားပါ', cat: 'coop' },
+  { key: 'flight', num: 27, icon: '✈️', name: 'လေယာဉ်စီးခြင်း', how: '"me" — တန်းစီပါ', cat: 'party' },
 ];
 function drawGameList() {
   const votes = state?.gamelist?.votes || {};
@@ -2815,7 +2940,7 @@ function drawGameList() {
   g.addColorStop(0, '#0f172a'); g.addColorStop(0.6, '#1e1b4b'); g.addColorStop(1, '#0f172a');
   ctx.fillStyle = g; ctx.fillRect(0, 240, W, H - 240);
   text('🎮 Interactive Game List', 540, 320, 56, '#fff');
-  text('ဘယ်ဂိမ်းဆော့မလဲ? 1–26 မဲ ပေးပါ', 540, 372, 32, '#fde68a');
+  text('ဘယ်ဂိမ်းဆော့မလဲ? 1–27 မဲ ပေးပါ', 540, 372, 32, '#fde68a');
   // Category legend — one line so the 6 groups read at a glance.
   text(GAMELIST_CATEGORIES.map((c) => `${c.icon} ${c.name}`).join('  •  '), 540, 412, 24, '#e2e8f0');
   const maxVotes = Math.max(1, ...Object.values(votes));
@@ -3354,6 +3479,7 @@ const Announcer = (() => {
   let prevDebateLeader = null, lastDebateLeadAt = 0;
   let prevUnoPhase = null;
   let lastHypePromptAt = 0, finalCallDone = false; // v26 announcer always-on
+  let lastFlightAt = 0, lastFlightFxAt = 0;
   let edgeVoiceId = 'nilar'; // dashboard pick; 'nilar' | 'thiha'
   let activeAudio = null; // currently playing audio element
   let speakingNow = false;
@@ -3591,6 +3717,7 @@ const Announcer = (() => {
     if (s.round?.active && !prevActive && s.game === 'pimple') announce([null], 'ဝက်ခြံဖောက်ပွဲ စပါပြီ! Gift ပို့ပြီး pop လို့ ဖောက်ပါ!');
     if (s.round?.active && !prevActive && s.game === 'tank') announce([null], 'တင့်ကားတိုက်ပွဲ စပါပြီ! "join" လို့ ရေးပြီး တင့်ကား ဝင်ပါ!');
     if (s.round?.active && !prevActive && s.game === 'boss') announce([null], 'ဘီလူးတိုက်ပွဲ စပါပြီ! "တိုက်" လို့ ရေးပြီး ဖျားပါ!');
+    if (s.round?.active && !prevActive && s.game === 'flight') announce([null], `လေယာဉ်စီးခြင်း စပါပြီ! ${s.flight?.destMy || 'ဘာလီ'} သို့ "me" လို့ ရေးပြီး တန်းစီပါ!`);
     if (s.scene === 'festival' && prevScene !== 'festival') announce([null], 'ဘုရားပွဲဈေး ဖွင့်ပါပြီ! မုန့်တွေ အခမဲ့ ဝယ်လို့ရပါတယ် — Gift ပို့ရင် coin ရတယ်!');
     if (s.scene === 'printer' && prevScene !== 'printer') announce([null], 'ပရင်တာ ဖွင့်ပါပြီ! "print" လို့ ရိုက်ပြီး စာရွက် ထုတ်လို့ရပါတယ်!');
     // Per-game round-start SFX + crowd cheer
@@ -3647,6 +3774,12 @@ const Announcer = (() => {
     // v26 announcer always-on: hype/lobby prompt every 30s — tug hype, or
     // debate lobby (debate selected, no round running). Resets on exit so a
     // fresh lobby prompts immediately.
+    if (s.game === 'flight' && s.round?.active && (s.flight?.boarded?.length ?? 0) < 10) {
+      if (Date.now() - lastFlightAt > 30000) {
+        lastFlightAt = Date.now();
+        announce([null], `${s.flight?.destMy || 'ဘာလီ'} သို့ လေယာဉ်ထွက်ဖို့ တန်းစီနေပါတယ် — "me" လို့ မန့်ပြီး စီးပါ!`);
+      }
+    }
     const inLobbyPrompt = (s.game === 'tugofwar' && s.hype?.active) || (s.game === 'debate' && !s.round?.active);
     if (inLobbyPrompt) {
       if (Date.now() - lastHypePromptAt > 30000) {
@@ -3676,9 +3809,13 @@ const Announcer = (() => {
     else if (fx.type === 'tankShot' || fx.type === 'battleShot') SFX.play('pew');
     else if (fx.type === 'goal') { SFX.play('whistle'); SFX.play('crowdCheer'); }
     else if (fx.type === 'follow' || fx.type === 'share') SFX.play('clap');
+    else if (fx.type === 'flightBoard') SFX.play('correct');
+    else if (fx.type === 'flightUpgrade') { SFX.play('wow'); SFX.play('crowdCheer'); }
+    else if (fx.type === 'flightFinalCall' || fx.type === 'flightNew') SFX.play('bell');
+    else if (fx.type === 'flightDepart') { SFX.play('airhorn'); SFX.play('crowdCheer'); }
     if (fx.type === 'announceTest') { speak(`မင်္ဂလာပါ! Live Studio အသံစမ်းသပ်မှု အောင်မြင်ပါတယ်`, true, true); return; }
     const sc = currentScene();
-    if (!enabled || (sc !== 'tugofwar' && sc !== 'race' && sc !== 'uno' && sc !== 'debate' && sc !== 'yama' && sc !== 'squid' && sc !== 'chairs' && sc !== 'slap' && sc !== 'dance' && sc !== 'marble' && sc !== 'evo' && sc !== 'stick' && sc !== 'battle' && sc !== 'horse' && sc !== 'tower' && sc !== 'football' && sc !== 'snake' && sc !== 'math' && sc !== 'stairs' && sc !== 'tightrope' && sc !== 'tank' && sc !== 'boss' && sc !== 'blob' && sc !== 'pimple' && sc !== 'festival' && sc !== 'hall' && sc !== 'printer' && sc !== 'gamelist' && sc !== 'bar' && sc !== 'club' && sc !== 'protest')) return;
+    if (!enabled || (sc !== 'tugofwar' && sc !== 'race' && sc !== 'uno' && sc !== 'debate' && sc !== 'yama' && sc !== 'squid' && sc !== 'chairs' && sc !== 'slap' && sc !== 'dance' && sc !== 'marble' && sc !== 'evo' && sc !== 'stick' && sc !== 'battle' && sc !== 'horse' && sc !== 'tower' && sc !== 'football' && sc !== 'snake' && sc !== 'math' && sc !== 'stairs' && sc !== 'tightrope' && sc !== 'tank' && sc !== 'boss' && sc !== 'blob' && sc !== 'pimple' && sc !== 'flight' && sc !== 'festival' && sc !== 'hall' && sc !== 'printer' && sc !== 'gamelist' && sc !== 'bar' && sc !== 'club' && sc !== 'protest')) return;
     const now = Date.now();
     if (fx.type === 'gift') {
       if (now - lastGiftAt > 4000) { lastGiftAt = now; speak(`${fx.nickname || 'မိတ်ဆွေ'} က ${fx.giftName || 'Gift'} ပို့လိုက်ပါပြီ! ကျေးဇူးတင်ပါတယ်!`, false, true); }
@@ -3753,6 +3890,16 @@ const Announcer = (() => {
       announce([null], `💥 ဘီလူးမင်း Lv.${fx.level} ကျသွားပြီ! 👑 MVP — ${fx.mvpNickname || 'တစ်ယောက်'}!`);
     } else if (fx.type === 'bossEnd') {
       announce([null], fx.bossAlive ? `😈 အချိန်ကုန်သွားပြီ — ဘီလူးမင်း နိုင်သွားပါပြီ! 👑 MVP — ${fx.mvpNickname || 'တစ်ယောက်'}` : `💥 ဘီလူးမင်း ကျသွားပြီ! 👑 MVP — ${fx.mvpNickname || 'တစ်ယောက်'}`);
+    } else if (fx.type === 'flightBoard') {
+      if (now - lastFlightFxAt > 8000) { lastFlightFxAt = now; speak(`${fx.nickname || 'တစ်ယောက်'} ${fx.dest || ''} လေယာဉ် Seat ${fx.seat || ''} တက်သွားပါပြီ!`); }
+    } else if (fx.type === 'flightUpgrade') {
+      if (now - lastFlightFxAt > 8000) { lastFlightFxAt = now; speak(`👑 ${fx.nickname || 'တစ်ယောက်'} ${fx.zone === 'lounge' ? 'LOUNGE' : 'Business'} အဆင့်မြှင့်လိုက်ပါပြီ!`); }
+    } else if (fx.type === 'flightFinalCall') {
+      announce([null], `FINAL CALL — ${fx.flightNo || ''} ${fx.dest || ''} သို့ ထွက်တော့မယ်!`);
+    } else if (fx.type === 'flightDepart') {
+      announce([null], `လေယာဉ် ${fx.flightNo || ''} ထွက်သွားပါပြီ!`);
+    } else if (fx.type === 'flightNew') {
+      announce([null], `နောက် ခရီးစဉ် — ${fx.destMy || ''} သို့ ${fx.flightNo || ''} စပါပြီ!`);
     } else if (fx.type === 'festivalBuy' && fx.paid) {
       // Coin snacks are rare — the announcer calls those out; free buys
       // stay silent so the voice doesn't spam every snack.
@@ -3810,6 +3957,7 @@ function frame() {
   else if (scene === 'boss') drawBoss();
   else if (scene === 'blob') drawBlob();
   else if (scene === 'pimple') drawPimple();
+  else if (scene === 'flight') drawFlight();
   else if (scene === 'quiz') drawQuiz();
   else if (scene === 'uno') drawUno();
   else drawPenalty();
